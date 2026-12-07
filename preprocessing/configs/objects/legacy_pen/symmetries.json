@@ -1,0 +1,11 @@
+{
+  "continuous": {
+    "axis": [
+      0,
+      0,
+      1
+    ]
+  },
+  "discrete": [],
+  "legacy_checkpoint_compatible": true
+}

@@ -1,0 +1,794 @@
+{
+  "name": "wuji_hand2_2",
+  "robot_xml": "assets/robots/wuji_hand2_2/right.xml",
+  "canonical_data": "data/canonical/wuji_hand2_2",
+  "wrist_body": "r_wrist",
+  "object_body": "right_object",
+  "object_joint": "right_object_joint",
+  "wrist_joints": [
+    "right_base_tx",
+    "right_base_ty",
+    "right_base_tz",
+    "right_base_rx",
+    "right_base_ry",
+    "right_base_rz"
+  ],
+  "wrist_euler": "XYZ",
+  "wrist_angle_signs": [
+    1,
+    1,
+    1
+  ],
+  "fingers": {
+    "thumb": {
+      "joints": [
+        "r_thumb_cmc_flex",
+        "r_thumb_cmc_abd",
+        "r_thumb_mcp",
+        "r_thumb_ip"
+      ],
+      "points": [
+        {
+          "body": "r_thumb_middle"
+        },
+        {
+          "body": "r_thumb_distal"
+        },
+        {
+          "body": "r_thumb_tip_sensor_frame"
+        }
+      ],
+      "surface_bones": [
+        "r_thumb_proximal_abd",
+        "r_thumb_middle",
+        "r_thumb_distal"
+      ],
+      "surface_bodies": {
+        "r_thumb_proximal_abd": 0,
+        "r_thumb_middle": 1,
+        "r_thumb_distal": 2,
+        "r_thumb_proximal": 0,
+        "r_thumb_tip_sensor_frame": 2
+      },
+      "tip_site": "right_thumb_tip"
+    },
+    "index": {
+      "joints": [
+        "r_index_finger_mcp_flex",
+        "r_index_finger_mcp_abd",
+        "r_index_finger_pip",
+        "r_index_finger_dip"
+      ],
+      "points": [
+        {
+          "body": "r_index_finger_middle"
+        },
+        {
+          "body": "r_index_finger_distal"
+        },
+        {
+          "body": "r_index_finger_tip_sensor_frame"
+        }
+      ],
+      "surface_bones": [
+        "r_index_finger_proximal_abd",
+        "r_index_finger_middle",
+        "r_index_finger_distal"
+      ],
+      "surface_bodies": {
+        "r_index_finger_proximal_abd": 0,
+        "r_index_finger_middle": 1,
+        "r_index_finger_distal": 2,
+        "r_index_finger_proximal": 0,
+        "r_index_finger_tip_sensor_frame": 2
+      },
+      "tip_site": "right_index_tip"
+    },
+    "middle": {
+      "joints": [
+        "r_middle_finger_mcp_flex",
+        "r_middle_finger_mcp_abd",
+        "r_middle_finger_pip",
+        "r_middle_finger_dip"
+      ],
+      "points": [
+        {
+          "body": "r_middle_finger_middle"
+        },
+        {
+          "body": "r_middle_finger_distal"
+        },
+        {
+          "body": "r_middle_finger_tip_sensor_frame"
+        }
+      ],
+      "surface_bones": [
+        "r_middle_finger_proximal_abd",
+        "r_middle_finger_middle",
+        "r_middle_finger_distal"
+      ],
+      "surface_bodies": {
+        "r_middle_finger_proximal_abd": 0,
+        "r_middle_finger_middle": 1,
+        "r_middle_finger_distal": 2,
+        "r_middle_finger_proximal": 0,
+        "r_middle_finger_tip_sensor_frame": 2
+      },
+      "tip_site": "right_middle_tip"
+    },
+    "ring": {
+      "joints": [
+        "r_ring_finger_mcp_flex",
+        "r_ring_finger_mcp_abd",
+        "r_ring_finger_pip",
+        "r_ring_finger_dip"
+      ],
+      "points": [
+        {
+          "body": "r_ring_finger_middle"
+        },
+        {
+          "body": "r_ring_finger_distal"
+        },
+        {
+          "body": "r_ring_finger_tip_sensor_frame"
+        }
+      ],
+      "surface_bones": [
+        "r_ring_finger_proximal_abd",
+        "r_ring_finger_middle",
+        "r_ring_finger_distal"
+      ],
+      "surface_bodies": {
+        "r_ring_finger_proximal_abd": 0,
+        "r_ring_finger_middle": 1,
+        "r_ring_finger_distal": 2,
+        "r_ring_finger_proximal": 0,
+        "r_ring_finger_tip_sensor_frame": 2
+      },
+      "tip_site": "right_ring_tip"
+    },
+    "pinky": {
+      "joints": [
+        "r_pinky_mcp_flex",
+        "r_pinky_mcp_abd",
+        "r_pinky_pip",
+        "r_pinky_dip"
+      ],
+      "points": [
+        {
+          "body": "r_pinky_middle"
+        },
+        {
+          "body": "r_pinky_distal"
+        },
+        {
+          "body": "r_pinky_tip_sensor_frame"
+        }
+      ],
+      "surface_bones": [
+        "r_pinky_proximal_abd",
+        "r_pinky_middle",
+        "r_pinky_distal"
+      ],
+      "surface_bodies": {
+        "r_pinky_proximal_abd": 0,
+        "r_pinky_middle": 1,
+        "r_pinky_distal": 2,
+        "r_pinky_proximal": 0,
+        "r_pinky_tip_sensor_frame": 2
+      },
+      "tip_site": "right_pinky_tip"
+    }
+  },
+  "wrist_collision_geoms": [
+    "collision_hand_r_mount_b",
+    "collision_hand_r_wrist_b"
+  ],
+  "hand_collision_prefix": "collision_hand_",
+  "object_collision_prefix": "right_object_",
+  "contact_bodies": [
+    [
+      "r_thumb_proximal",
+      "r_thumb_proximal_abd"
+    ],
+    [
+      "r_thumb_middle"
+    ],
+    [
+      "r_thumb_distal",
+      "r_thumb_tip_sensor_frame"
+    ],
+    [
+      "r_index_finger_proximal",
+      "r_index_finger_proximal_abd"
+    ],
+    [
+      "r_index_finger_middle"
+    ],
+    [
+      "r_index_finger_distal",
+      "r_index_finger_tip_sensor_frame"
+    ],
+    [
+      "r_middle_finger_proximal",
+      "r_middle_finger_proximal_abd"
+    ],
+    [
+      "r_middle_finger_middle"
+    ],
+    [
+      "r_middle_finger_distal",
+      "r_middle_finger_tip_sensor_frame"
+    ],
+    [
+      "r_ring_finger_proximal",
+      "r_ring_finger_proximal_abd"
+    ],
+    [
+      "r_ring_finger_middle"
+    ],
+    [
+      "r_ring_finger_distal",
+      "r_ring_finger_tip_sensor_frame"
+    ],
+    [
+      "r_pinky_proximal",
+      "r_pinky_proximal_abd"
+    ],
+    [
+      "r_pinky_middle"
+    ],
+    [
+      "r_pinky_distal",
+      "r_pinky_tip_sensor_frame"
+    ]
+  ],
+  "control": {
+    "translation_scale": 0.05,
+    "angular_scale": 0.5,
+    "wrist_force_limit": 200,
+    "wrist_torque_limit": 20
+  },
+  "collision_mode": "primitive",
+  "import": null,
+  "limits": {
+    "source": "wuji-description@829c9aa27cb12c3a49d5b8d63c9869dd8f656702",
+    "units": {
+      "velocity": "rad/s",
+      "acceleration": "rad/s^2",
+      "effort": "N m",
+      "lower_deg": "degree"
+    },
+    "note": "Raw velocity and effort, scaled once by experiment constraints. Configured effort overrides model force limits. lower_deg applies to IK joint/control bounds and training models; unspecified bounds follow the model.",
+    "joints": {
+      "r_thumb_cmc_flex": {
+        "velocity": 8.587,
+        "effort": 0.6,
+        "lower_deg": -10.0
+      },
+      "r_thumb_cmc_abd": {
+        "velocity": 11.1,
+        "effort": 0.6,
+        "lower_deg": -10.0
+      },
+      "r_thumb_mcp": {
+        "velocity": 12.86,
+        "effort": 0.3,
+        "lower_deg": -10.0
+      },
+      "r_thumb_ip": {
+        "velocity": 13.5,
+        "effort": 0.3,
+        "lower_deg": -10.0
+      },
+      "r_index_finger_mcp_flex": {
+        "velocity": 8.203,
+        "effort": 2.0,
+        "lower_deg": -10.0
+      },
+      "r_index_finger_mcp_abd": {
+        "velocity": 8.11,
+        "effort": 0.2,
+        "lower_deg": -10.0
+      },
+      "r_index_finger_pip": {
+        "velocity": 12.86,
+        "effort": 0.3,
+        "lower_deg": -10.0
+      },
+      "r_index_finger_dip": {
+        "velocity": 13.5,
+        "effort": 0.3,
+        "lower_deg": -10.0
+      },
+      "r_middle_finger_mcp_flex": {
+        "velocity": 8.203,
+        "effort": 2.0,
+        "lower_deg": -10.0
+      },
+      "r_middle_finger_mcp_abd": {
+        "velocity": 8.11,
+        "effort": 0.2,
+        "lower_deg": -10.0
+      },
+      "r_middle_finger_pip": {
+        "velocity": 12.86,
+        "effort": 0.3,
+        "lower_deg": -10.0
+      },
+      "r_middle_finger_dip": {
+        "velocity": 13.5,
+        "effort": 0.3,
+        "lower_deg": -10.0
+      },
+      "r_ring_finger_mcp_flex": {
+        "velocity": 8.203,
+        "effort": 2.0,
+        "lower_deg": -10.0
+      },
+      "r_ring_finger_mcp_abd": {
+        "velocity": 8.11,
+        "effort": 0.2,
+        "lower_deg": -10.0
+      },
+      "r_ring_finger_pip": {
+        "velocity": 12.86,
+        "effort": 0.3,
+        "lower_deg": -10.0
+      },
+      "r_ring_finger_dip": {
+        "velocity": 13.5,
+        "effort": 0.3,
+        "lower_deg": -10.0
+      },
+      "r_pinky_mcp_flex": {
+        "velocity": 8.203,
+        "effort": 2.0,
+        "lower_deg": -10.0
+      },
+      "r_pinky_mcp_abd": {
+        "velocity": 8.11,
+        "effort": 0.2,
+        "lower_deg": -10.0
+      },
+      "r_pinky_pip": {
+        "velocity": 12.86,
+        "effort": 0.3,
+        "lower_deg": -10.0
+      },
+      "r_pinky_dip": {
+        "velocity": 13.5,
+        "effort": 0.3,
+        "lower_deg": -10.0
+      }
+    },
+    "effort_source": "assets/robots/wuji_hand2_2/upstream/urdf/right.urdf"
+  },
+  "ik": {
+    "palm_site": "right_palm",
+    "wrist_chain": "xyz_xyz",
+    "human_palm_from_robot_palm": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "fingers": {
+      "thumb": {
+        "human_points": [
+          "thumb_1",
+          "thumb_2",
+          "thumb_3",
+          "thumb_tip"
+        ],
+        "points": [
+          {
+            "kind": "body",
+            "name": "r_thumb_proximal_abd"
+          },
+          {
+            "kind": "site",
+            "name": "right_thumb_joint2"
+          },
+          {
+            "kind": "site",
+            "name": "right_thumb_joint3"
+          }
+        ],
+        "contact_regions": [
+          {
+            "human_region": "thumb_1",
+            "geoms": [
+              "collision_hand_r_thumb_proximal_b",
+              "collision_hand_r_thumb_proximal_abd_b"
+            ]
+          },
+          {
+            "human_region": "thumb_2",
+            "geoms": [
+              "collision_hand_r_thumb_middle_b"
+            ]
+          },
+          {
+            "human_region": "thumb_3",
+            "geoms": [
+              "collision_hand_r_thumb_distal_b",
+              "collision_hand_right_thumb_0"
+            ]
+          }
+        ]
+      },
+      "index": {
+        "human_points": [
+          "index_1",
+          "index_2",
+          "index_3",
+          "index_tip"
+        ],
+        "points": [
+          {
+            "kind": "body",
+            "name": "r_index_finger_proximal_abd"
+          },
+          {
+            "kind": "site",
+            "name": "right_index_joint2"
+          },
+          {
+            "kind": "site",
+            "name": "right_index_joint3"
+          }
+        ],
+        "contact_regions": [
+          {
+            "human_region": "index_1",
+            "geoms": [
+              "collision_hand_r_index_finger_proximal_b",
+              "collision_hand_r_index_finger_proximal_abd_b"
+            ]
+          },
+          {
+            "human_region": "index_2",
+            "geoms": [
+              "collision_hand_r_index_finger_middle_b"
+            ]
+          },
+          {
+            "human_region": "index_3",
+            "geoms": [
+              "collision_hand_r_index_finger_distal_b",
+              "collision_hand_right_index_0"
+            ]
+          }
+        ]
+      },
+      "middle": {
+        "human_points": [
+          "middle_1",
+          "middle_2",
+          "middle_3",
+          "middle_tip"
+        ],
+        "points": [
+          {
+            "kind": "body",
+            "name": "r_middle_finger_proximal_abd"
+          },
+          {
+            "kind": "site",
+            "name": "right_middle_joint2"
+          },
+          {
+            "kind": "site",
+            "name": "right_middle_joint3"
+          }
+        ],
+        "contact_regions": [
+          {
+            "human_region": "middle_1",
+            "geoms": [
+              "collision_hand_r_middle_finger_proximal_b",
+              "collision_hand_r_middle_finger_proximal_abd_b"
+            ]
+          },
+          {
+            "human_region": "middle_2",
+            "geoms": [
+              "collision_hand_r_middle_finger_middle_b"
+            ]
+          },
+          {
+            "human_region": "middle_3",
+            "geoms": [
+              "collision_hand_r_middle_finger_distal_b",
+              "collision_hand_right_middle_0"
+            ]
+          }
+        ]
+      },
+      "ring": {
+        "human_points": [
+          "ring_1",
+          "ring_2",
+          "ring_3",
+          "ring_tip"
+        ],
+        "points": [
+          {
+            "kind": "body",
+            "name": "r_ring_finger_proximal_abd"
+          },
+          {
+            "kind": "site",
+            "name": "right_ring_joint2"
+          },
+          {
+            "kind": "site",
+            "name": "right_ring_joint3"
+          }
+        ],
+        "contact_regions": [
+          {
+            "human_region": "ring_1",
+            "geoms": [
+              "collision_hand_r_ring_finger_proximal_b",
+              "collision_hand_r_ring_finger_proximal_abd_b"
+            ]
+          },
+          {
+            "human_region": "ring_2",
+            "geoms": [
+              "collision_hand_r_ring_finger_middle_b"
+            ]
+          },
+          {
+            "human_region": "ring_3",
+            "geoms": [
+              "collision_hand_r_ring_finger_distal_b",
+              "collision_hand_right_ring_0"
+            ]
+          }
+        ]
+      },
+      "pinky": {
+        "human_points": [
+          "pinky_1",
+          "pinky_2",
+          "pinky_3",
+          "pinky_tip"
+        ],
+        "points": [
+          {
+            "kind": "body",
+            "name": "r_pinky_proximal_abd"
+          },
+          {
+            "kind": "site",
+            "name": "right_pinky_joint2"
+          },
+          {
+            "kind": "site",
+            "name": "right_pinky_joint3"
+          }
+        ],
+        "contact_regions": [
+          {
+            "human_region": "pinky_1",
+            "geoms": [
+              "collision_hand_r_pinky_proximal_b",
+              "collision_hand_r_pinky_proximal_abd_b"
+            ]
+          },
+          {
+            "human_region": "pinky_2",
+            "geoms": [
+              "collision_hand_r_pinky_middle_b"
+            ]
+          },
+          {
+            "human_region": "pinky_3",
+            "geoms": [
+              "collision_hand_r_pinky_distal_b",
+              "collision_hand_right_pinky_0"
+            ]
+          }
+        ]
+      }
+    },
+    "retargeting": {
+      "scale_mode": "bone_lengths",
+      "palm_constraint": "prescribed",
+      "optimization_frame": "palm_local"
+    }
+  },
+  "surface_calibration": {
+    "schema": "mhr_joint_surface_v1",
+    "names": [
+      "thumb_1",
+      "thumb_2",
+      "thumb_3",
+      "thumb_null",
+      "index_1",
+      "index_2",
+      "index_3",
+      "index_null",
+      "middle_1",
+      "middle_2",
+      "middle_3",
+      "middle_null",
+      "ring_1",
+      "ring_2",
+      "ring_3",
+      "ring_null",
+      "pinky_1",
+      "pinky_2",
+      "pinky_3",
+      "pinky_null"
+    ],
+    "boundaries": [
+      [
+        0.46473718759589167,
+        1.5130249119148245,
+        2.510580223147194
+      ],
+      [
+        0.4509956821880411,
+        1.5092935482794778,
+        2.542192029357122
+      ],
+      [
+        0.49456291954253023,
+        1.5428913508338753,
+        2.5292607312439523
+      ],
+      [
+        0.507167459297112,
+        1.5377937643842157,
+        2.5123272276852817
+      ],
+      [
+        0.5355526909015722,
+        1.5343841977607446,
+        2.499407325083734
+      ]
+    ],
+    "calibration_source": "native_samples.npz",
+    "calibration_source_sha256": "0e4089cef7ee64cf1fb23e4145db8074ca2f3b9adc24770fd20b99a8da2a2c6c",
+    "train_times": [
+      0.0,
+      3.5,
+      4.5,
+      5.5,
+      11.0,
+      13.9,
+      14.2,
+      14.8,
+      15.5,
+      16.0
+    ],
+    "heldout_times": [
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      13.7,
+      14.0,
+      14.5,
+      15.0,
+      15.8,
+      16.25
+    ],
+    "scores": [
+      {
+        "finger": "thumb",
+        "training_median_accuracy": 0.9812834224598931,
+        "heldout_accuracy": 0.9711229946524064,
+        "heldout_per_region_accuracy": [
+          0.8769230769230769,
+          0.9807692307692307,
+          0.9927927927927928,
+          0.9850467289719627
+        ],
+        "boundary_normalized": [
+          0.46473718759589167,
+          1.5130249119148245,
+          2.510580223147194
+        ]
+      },
+      {
+        "finger": "index",
+        "training_median_accuracy": 0.9951219512195122,
+        "heldout_accuracy": 0.9870731707317073,
+        "heldout_per_region_accuracy": [
+          0.9754385964912281,
+          0.9780487804878049,
+          0.9911504424778761,
+          0.9982905982905983
+        ],
+        "boundary_normalized": [
+          0.4509956821880411,
+          1.5092935482794778,
+          2.542192029357122
+        ]
+      },
+      {
+        "finger": "middle",
+        "training_median_accuracy": 1.0,
+        "heldout_accuracy": 1.0,
+        "heldout_per_region_accuracy": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "boundary_normalized": [
+          0.49456291954253023,
+          1.5428913508338753,
+          2.5292607312439523
+        ]
+      },
+      {
+        "finger": "ring",
+        "training_median_accuracy": 1.0,
+        "heldout_accuracy": 0.9918918918918919,
+        "heldout_per_region_accuracy": [
+          0.987037037037037,
+          0.9886956521739131,
+          0.9932203389830508,
+          0.9958333333333333
+        ],
+        "boundary_normalized": [
+          0.507167459297112,
+          1.5377937643842157,
+          2.5123272276852817
+        ]
+      },
+      {
+        "finger": "pinky",
+        "training_median_accuracy": 1.0,
+        "heldout_accuracy": 0.993421052631579,
+        "heldout_per_region_accuracy": [
+          0.9851063829787234,
+          0.9866071428571429,
+          0.9973451327433628,
+          1.0
+        ],
+        "boundary_normalized": [
+          0.5355526909015722,
+          1.5343841977607446,
+          2.499407325083734
+        ]
+      }
+    ],
+    "method": "Fit3 ordered thresholds per finger to median native longitudinal surface coordinates of10 poses; evaluate original vertex labels on10 held-out poses. Joint1=0,joint2=1,joint3=2,tip=3. Transfer thresholds to robot collision surfaces. No human labels changed; tip remains independent.",
+    "limitations": [
+      "Approximate cross-morphology surface correspondence, not exact pointwise skin registration.",
+      "Boundary residuals and pose dependence retained in held-out scores; no claim of perfect transfer.",
+      "Palm and little-finger metacarpal remain other-hand surfaces; MCP knuckle shells and thumb base/hub join their finger semantic regions."
+    ],
+    "robot_type": "wuji_hand2_2",
+    "robot_surface_mapping": "Wuji 2.2 proximal_abd/middle/distal bones; proximal flexion shells assigned to segment 0 and welded fingertip pads to segment 2. Wrist and flange are other-hand surfaces. Native collision geometry unchanged.",
+    "source_boundary_sha256": "8036f73d02574c3f6377013fb691c646c423fa23c1f2ec55d5dfd0c08883683c"
+  }
+}

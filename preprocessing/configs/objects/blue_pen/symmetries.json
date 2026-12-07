@@ -1,0 +1,21 @@
+{
+    "continuous": {
+        "axis": [
+            0,
+            1,
+            0
+        ]
+    },
+    "discrete": [
+        {
+            "axis": [
+                1,
+                0,
+                0
+            ],
+            "angles_deg": [
+                180
+            ]
+        }
+    ]
+}

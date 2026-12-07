@@ -1,0 +1,13 @@
+
+/data/
+/results/
+/validation/
+__pycache__/
+*.pyc
+
+AGENTS.md
+*.egg-info/
+.pytest_cache/
+
+.DS_Store
+Thumbs.db

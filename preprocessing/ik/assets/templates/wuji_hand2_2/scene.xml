@@ -1,0 +1,452 @@
+<mujoco model="wuji_hand2_2_right">
+  <compiler angle="radian" meshdir="assets" />
+  <option timestep="0.0005" tolerance="1e-10" integrator="implicitfast" jacobian="sparse" iterations="50" gravity="0 0 -9.81" />
+  <default>
+    <joint armature="0.0002" />
+    <site size="0.003 0.005 0.005" group="3" rgba="1 0 0 1" />
+    <default class="floating">
+      <joint armature="1" />
+      <general biastype="affine" gainprm="1000" biasprm="0 -1000 1" />
+    </default>
+  </default>
+  <asset>
+    <texture type="cube" colorspace="auto" name="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072" />
+    <texture type="cube" colorspace="auto" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3" markrgb="0.8 0.8 0.8" width="300" height="1800" />
+    <material name="matte_black" specular="0.2" shininess="0.1" rgba="0 0 0 1" />
+    <material name="metal_silver" specular="1" shininess="0.8" reflectance="0.2" rgba="0.64 0.66 0.69 1" />
+    <material name="sensor_pad" specular="0.3" shininess="0.3" rgba="0 0 0 1" />
+    <material name="right_groundplane" rgba="0.2 0.3 0.4 1" />
+    <material name="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2" />
+    <mesh name="r_mount" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_mount.STL" />
+    <mesh name="r_wrist" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_wrist.STL" />
+    <mesh name="r_thumb_proximal" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_thumb_proximal.STL" />
+    <mesh name="r_thumb_proximal_abd" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_thumb_proximal_abd.STL" />
+    <mesh name="r_thumb_middle" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_thumb_middle.STL" />
+    <mesh name="r_thumb_distal" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_thumb_distal.STL" />
+    <mesh name="r_thumb_tip_sensor_frame" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_thumb_tip_sensor_frame.STL" />
+    <mesh name="r_index_finger_proximal" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_index_finger_proximal.STL" />
+    <mesh name="r_index_finger_proximal_abd" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_index_finger_proximal_abd.STL" />
+    <mesh name="r_index_finger_middle" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_index_finger_middle.STL" />
+    <mesh name="r_index_finger_distal" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_index_finger_distal.STL" />
+    <mesh name="r_index_finger_tip_sensor_frame" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_index_finger_tip_sensor_frame.STL" />
+    <mesh name="r_middle_finger_proximal" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_middle_finger_proximal.STL" />
+    <mesh name="r_middle_finger_proximal_abd" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_middle_finger_proximal_abd.STL" />
+    <mesh name="r_middle_finger_middle" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_middle_finger_middle.STL" />
+    <mesh name="r_middle_finger_distal" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_middle_finger_distal.STL" />
+    <mesh name="r_middle_finger_tip_sensor_frame" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_middle_finger_tip_sensor_frame.STL" />
+    <mesh name="r_ring_finger_proximal" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_ring_finger_proximal.STL" />
+    <mesh name="r_ring_finger_proximal_abd" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_ring_finger_proximal_abd.STL" />
+    <mesh name="r_ring_finger_middle" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_ring_finger_middle.STL" />
+    <mesh name="r_ring_finger_distal" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_ring_finger_distal.STL" />
+    <mesh name="r_ring_finger_tip_sensor_frame" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_ring_finger_tip_sensor_frame.STL" />
+    <mesh name="r_pinky_proximal" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_pinky_proximal.STL" />
+    <mesh name="r_pinky_proximal_abd" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_pinky_proximal_abd.STL" />
+    <mesh name="r_pinky_middle" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_pinky_middle.STL" />
+    <mesh name="r_pinky_distal" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_pinky_distal.STL" />
+    <mesh name="r_pinky_tip_sensor_frame" content_type="model/stl" file="robots/wuji_hand2_2/upstream/meshes/right/r_pinky_tip_sensor_frame.STL" />
+    <mesh name="right_visual" file="objects/red_pen/visual.obj" />
+    <mesh name="right_0" file="objects/red_pen/convex/0.obj" />
+    <mesh name="right_1" file="objects/red_pen/convex/1.obj" />
+    <mesh name="right_2" file="objects/red_pen/convex/2.obj" />
+  </asset>
+  <worldbody>
+    <geom name="floor" size="0 0 0.05" pos="0 0 0" type="plane" material="right_groundplane" />
+    <camera name="front" pos="0.031 0.941 0.844" quat="0.0150738 0.00673439 0.407848 0.912901" mode="trackcom" />
+    <body name="right_base_tx">
+      <inertial pos="0 0 0" mass="0.1" diaginertia="0.01 0.01 0.01" />
+      <joint name="right_base_tx" class="floating" pos="0 0 0" axis="1 0 0" type="slide" range="-5 5" />
+      <body name="right_base_ty">
+        <inertial pos="0 0 0" mass="0.1" diaginertia="0.01 0.01 0.01" />
+        <joint name="right_base_ty" class="floating" pos="0 0 0" axis="0 1 0" type="slide" range="-5 5" />
+        <body name="right_base_tz">
+          <inertial pos="0 0 0" mass="0.1" diaginertia="0.01 0.01 0.01" />
+          <joint name="right_base_tz" class="floating" pos="0 0 0" axis="0 0 1" type="slide" range="-5 5" />
+          <body name="right_base_rx">
+            <inertial pos="0 0 0" mass="0.1" diaginertia="0.01 0.01 0.01" />
+            <joint name="right_base_rx" class="floating" pos="0 0 0" axis="1 0 0" range="-6.28318 6.28318" />
+            <body name="right_base_ry">
+              <inertial pos="0 0 0" mass="0.1" diaginertia="0.01 0.01 0.01" />
+              <joint name="right_base_ry" class="floating" pos="0 0 0" axis="0 1 0" range="-6.28318 6.28318" />
+              <body name="right_base_rz">
+                <inertial pos="0 0 0" mass="0.1" diaginertia="0.01 0.01 0.01" />
+                <joint name="right_base_rz" class="floating" pos="0 0 0" axis="0 0 1" range="-6.28318 6.28318" />
+                <body name="r_mount">
+                  <inertial pos="-0.00285189 -0.00108477 -0.0169638" quat="-0.518244 -0.181127 0.833641 0.0604885" mass="0.069" diaginertia="2.60454e-05 2.50848e-05 1.69269e-05" />
+                  <geom name="r_mount_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="matte_black" rgba="0 0 0 1" mesh="r_mount" />
+                  <geom name="collision_hand_r_mount_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_mount" />
+                  <body name="r_wrist" pos="0.00300045 0 -0.0284983" quat="1 0 0 8.16918e-06">
+                    <inertial pos="-0.00231824 -0.00322568 -0.0364213" quat="0.154352 0.684846 0.706515 0.0894271" mass="0.2323" diaginertia="0.00014995 9.35604e-05 7.76712e-05" />
+                    <geom name="r_wrist_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="matte_black" rgba="0 0 0 1" mesh="r_wrist" />
+                    <geom name="collision_hand_r_wrist_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_wrist" />
+                    <site name="r_wrist_imu_frame" pos="-0.0132114 -0.00915809 -0.0308059" quat="0.558379 0.410857 -0.574623 0.434991" size="0.002" group="4" rgba="0 1 0 1" />
+                    <site name="right_palm" pos="0 0 0" quat="0.0515296 0.630388 0.774077 -0.0275594" />
+                    <body name="r_thumb_proximal" pos="0.0177344 0.00843768 -0.0158922" quat="0.617674 -0.0652634 -0.73022 0.2846">
+                      <inertial pos="-0.000478066 -0.000999253 -0.00724417" quat="0.963902 0.0811411 -0.213839 0.136316" mass="0.011" diaginertia="8.28158e-07 7.73456e-07 6.26375e-07" />
+                      <joint name="r_thumb_cmc_flex" pos="0 0 0" axis="1 0 0" range="-1.187 1.291" actuatorfrcrange="-0.6 0.6" armature="0.0005" />
+                      <geom name="r_thumb_proximal_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_thumb_proximal" />
+                      <geom name="collision_hand_r_thumb_proximal_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_thumb_proximal" />
+                      <body name="r_thumb_proximal_abd" pos="0.000247878 -0.000536583 -0.0147535" quat="0.934711 0.0919298 0.342518 -0.023367">
+                        <inertial pos="-0.000160556 -0.000312098 -0.0130905" quat="0.502713 0.017703 0.00532854 0.864256" mass="0.0336" diaginertia="4.15346e-06 4.02386e-06 1.27783e-06" />
+                        <joint name="r_thumb_cmc_abd" pos="0 0 0" axis="0 1 0" range="-1.484 0.698" actuatorfrcrange="-0.6 0.6" armature="0.0005" />
+                        <geom name="r_thumb_proximal_abd_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_thumb_proximal_abd" />
+                        <geom name="collision_hand_r_thumb_proximal_abd_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_thumb_proximal_abd" />
+                        <body name="r_thumb_middle" pos="-4.20091e-05 -2.67627e-05 -0.0324956" quat="0.959136 -0.012206 0.0418768 0.279563">
+                          <inertial pos="3.99291e-05 8.73848e-09 -0.0174991" quat="0.999796 -1.35671e-06 0.0201841 2.73896e-08" mass="0.0381" diaginertia="6.39541e-06 6.36e-06 1.2815e-06" />
+                          <joint name="r_thumb_mcp" pos="0 0 0" axis="1 0 0" range="-1.047 1.57" actuatorfrcrange="-0.3 0.3" />
+                          <geom name="r_thumb_middle_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_thumb_middle" />
+                          <geom name="collision_hand_r_thumb_middle_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_thumb_middle" />
+                          <site name="right_thumb_joint2" pos="0 0 0" />
+                          <body name="r_thumb_distal" pos="5e-05 0 -0.035">
+                            <inertial pos="0.000925083 -0.00340775 -0.00899853" quat="0.0447443 0.689532 0.707618 -0.147719" mass="0.0057" diaginertia="6.48857e-07 5.49638e-07 1.84348e-07" />
+                            <joint name="r_thumb_ip" pos="0 0 0" axis="1 0 0" range="-1.047 1.57" actuatorfrcrange="-0.3 0.3" />
+                            <geom name="r_thumb_distal_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_thumb_distal" />
+                            <geom name="collision_hand_r_thumb_distal_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_thumb_distal" />
+                            <site name="r_thumb_tip" pos="0.000441886 -0.00147203 -0.0298672" size="0.002" />
+                            <site name="right_thumb_tip" pos="0.000441886 -0.00147203 -0.0298672" size="0.002" />
+                            <site name="track_hand_right_thumb_tip" pos="0.000441886 -0.00147203 -0.0298672" size="0.002" />
+                            <site name="trace_hand_right_thumb_tip" pos="0.000441886 -0.00147203 -0.0298672" size="0.002" />
+                            <site name="right_thumb_joint3" pos="0 0 0" />
+                            <body name="r_thumb_tip_sensor_frame">
+                              <inertial pos="4.02788e-06 0.00146057 -0.0167777" quat="0.112246 0.698591 0.69739 -0.114099" mass="0.006" diaginertia="3.78766e-07 3.03771e-07 2.24575e-07" />
+                              <geom name="r_thumb_tip_sensor_frame_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="sensor_pad" rgba="0 0 0 1" mesh="r_thumb_tip_sensor_frame" />
+                              <geom name="collision_hand_right_thumb_0" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_thumb_tip_sensor_frame" />
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                    <body name="r_index_finger_proximal" pos="0.0249179 -0.00302555 -0.069205" quat="0.995012 -0.0171758 -0.0855119 0.0484133">
+                      <inertial pos="0.000867834 -0.00162683 -0.00715627" quat="0.977731 -0.0861288 0.159189 -0.106221" mass="0.0116" diaginertia="9.41143e-07 8.91028e-07 7.28081e-07" />
+                      <joint name="r_index_finger_mcp_flex" pos="0 0 0" axis="1 0 0" range="-1.047 1.57" actuatorfrcrange="-2 2" armature="0.0005" />
+                      <geom name="r_index_finger_proximal_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_index_finger_proximal" />
+                      <geom name="collision_hand_r_index_finger_proximal_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_index_finger_proximal" />
+                      <body name="r_index_finger_proximal_abd" pos="0 -0.0012 -0.0145">
+                        <inertial pos="-1.50525e-07 5.67231e-08 -0.0187995" quat="0.951402 -1.76711e-05 4.20846e-06 0.307951" mass="0.0339" diaginertia="7.0143e-06 7.01376e-06 9.14678e-07" />
+                        <joint name="r_index_finger_mcp_abd" pos="0 0 0" axis="0 1 0" range="-0.698 0.698" actuatorfrcrange="-0.2 0.2" />
+                        <geom name="r_index_finger_proximal_abd_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_index_finger_proximal_abd" />
+                        <geom name="collision_hand_r_index_finger_proximal_abd_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_index_finger_proximal_abd" />
+                        <body name="r_index_finger_middle" pos="0 0 -0.0376">
+                          <inertial pos="4.21336e-08 -0.000247739 -0.0190362" quat="0.707301 0.0108036 -0.0107874 0.706748" mass="0.0212" diaginertia="2.47796e-06 2.40526e-06 6.52508e-07" />
+                          <joint name="r_index_finger_pip" pos="0 0 0" axis="1 0 0" range="-1.047 2.094" actuatorfrcrange="-0.3 0.3" />
+                          <geom name="r_index_finger_middle_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_index_finger_middle" />
+                          <geom name="collision_hand_r_index_finger_middle_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_index_finger_middle" />
+                          <site name="right_index_joint2" pos="0 0 0" />
+                          <body name="r_index_finger_distal" pos="0 0 -0.0295">
+                            <inertial pos="4.4072e-05 -0.00274489 -0.0071888" quat="0.699984 -0.0998863 -0.106453 -0.69908" mass="0.0049" diaginertia="4.62766e-07 3.64186e-07 1.75928e-07" />
+                            <joint name="r_index_finger_dip" pos="0 0 0" axis="1 0 0" range="-1.047 1.57" actuatorfrcrange="-0.3 0.3" />
+                            <geom name="r_index_finger_distal_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_index_finger_distal" />
+                            <geom name="collision_hand_r_index_finger_distal_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_index_finger_distal" />
+                            <site name="r_index_finger_tip" pos="-3.35366e-05 0.000137601 -0.0245946" size="0.002" />
+                            <site name="right_index_tip" pos="-3.35366e-05 0.000137601 -0.0245946" size="0.002" />
+                            <site name="track_hand_right_index_tip" pos="-3.35366e-05 0.000137601 -0.0245946" size="0.002" />
+                            <site name="trace_hand_right_index_tip" pos="-3.35366e-05 0.000137601 -0.0245946" size="0.002" />
+                            <site name="right_index_joint3" pos="0 0 0" />
+                            <body name="r_index_finger_tip_sensor_frame">
+                              <inertial pos="-1.14915e-07 0.00116187 -0.0149691" quat="-0.691304 0.148445 0.148382 0.691409" mass="0.0029" diaginertia="1.1728e-07 9.67777e-08 6.31006e-08" />
+                              <geom name="r_index_finger_tip_sensor_frame_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="sensor_pad" rgba="0 0 0 1" mesh="r_index_finger_tip_sensor_frame" />
+                              <geom name="collision_hand_right_index_0" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_index_finger_tip_sensor_frame" />
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                    <body name="r_middle_finger_proximal" pos="0.00334816 -0.00800304 -0.0738467" quat="0.999799 -0.0169472 -0.0106886 -0.000547002">
+                      <inertial pos="0.000867834 -0.00162683 -0.00715627" quat="0.977731 -0.0861288 0.159189 -0.106221" mass="0.0116" diaginertia="9.41143e-07 8.91028e-07 7.28081e-07" />
+                      <joint name="r_middle_finger_mcp_flex" pos="0 0 0" axis="1 0 0" range="-1.047 1.57" actuatorfrcrange="-2 2" armature="0.0005" />
+                      <geom name="r_middle_finger_proximal_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_middle_finger_proximal" />
+                      <geom name="collision_hand_r_middle_finger_proximal_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_middle_finger_proximal" />
+                      <body name="r_middle_finger_proximal_abd" pos="0 -0.0012 -0.0145">
+                        <inertial pos="-1.50525e-07 5.67231e-08 -0.0187995" quat="0.951402 -1.76711e-05 4.20846e-06 0.307951" mass="0.0339" diaginertia="7.0143e-06 7.01376e-06 9.14678e-07" />
+                        <joint name="r_middle_finger_mcp_abd" pos="0 0 0" axis="0 1 0" range="-0.698 0.698" actuatorfrcrange="-0.2 0.2" />
+                        <geom name="r_middle_finger_proximal_abd_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_middle_finger_proximal_abd" />
+                        <geom name="collision_hand_r_middle_finger_proximal_abd_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_middle_finger_proximal_abd" />
+                        <body name="r_middle_finger_middle" pos="0 0 -0.0376">
+                          <inertial pos="4.21336e-08 -0.000247739 -0.0190362" quat="0.707301 0.0108036 -0.0107874 0.706748" mass="0.0212" diaginertia="2.47796e-06 2.40526e-06 6.52508e-07" />
+                          <joint name="r_middle_finger_pip" pos="0 0 0" axis="1 0 0" range="-1.047 2.094" actuatorfrcrange="-0.3 0.3" />
+                          <geom name="r_middle_finger_middle_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_middle_finger_middle" />
+                          <geom name="collision_hand_r_middle_finger_middle_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_middle_finger_middle" />
+                          <site name="right_middle_joint2" pos="0 0 0" />
+                          <body name="r_middle_finger_distal" pos="0 0 -0.0295">
+                            <inertial pos="4.4072e-05 -0.00274489 -0.0071888" quat="0.699984 -0.0998863 -0.106453 -0.69908" mass="0.0049" diaginertia="4.62766e-07 3.64186e-07 1.75928e-07" />
+                            <joint name="r_middle_finger_dip" pos="0 0 0" axis="1 0 0" range="-1.047 1.57" actuatorfrcrange="-0.3 0.3" />
+                            <geom name="r_middle_finger_distal_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_middle_finger_distal" />
+                            <geom name="collision_hand_r_middle_finger_distal_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_middle_finger_distal" />
+                            <site name="r_middle_finger_tip" pos="-3.35366e-05 0.000137601 -0.0245946" size="0.002" />
+                            <site name="right_middle_tip" pos="-3.35366e-05 0.000137601 -0.0245946" size="0.002" />
+                            <site name="track_hand_right_middle_tip" pos="-3.35366e-05 0.000137601 -0.0245946" size="0.002" />
+                            <site name="trace_hand_right_middle_tip" pos="-3.35366e-05 0.000137601 -0.0245946" size="0.002" />
+                            <site name="right_middle_joint3" pos="0 0 0" />
+                            <body name="r_middle_finger_tip_sensor_frame">
+                              <inertial pos="-1.14915e-07 0.00116187 -0.0149691" quat="-0.691304 0.148445 0.148382 0.691409" mass="0.0029" diaginertia="1.1728e-07 9.67777e-08 6.31006e-08" />
+                              <geom name="r_middle_finger_tip_sensor_frame_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="sensor_pad" rgba="0 0 0 1" mesh="r_middle_finger_tip_sensor_frame" />
+                              <geom name="collision_hand_right_middle_0" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_middle_finger_tip_sensor_frame" />
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                    <body name="r_ring_finger_proximal" pos="-0.0176129 -0.00529262 -0.066007" quat="0.997917 -0.00534081 0.0548242 -0.0335767">
+                      <inertial pos="0.000867834 -0.00162683 -0.00715627" quat="0.977731 -0.0861288 0.159189 -0.106221" mass="0.0116" diaginertia="9.41143e-07 8.91028e-07 7.28081e-07" />
+                      <joint name="r_ring_finger_mcp_flex" pos="0 0 0" axis="1 0 0" range="-1.047 1.57" actuatorfrcrange="-2 2" armature="0.0005" />
+                      <geom name="r_ring_finger_proximal_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_ring_finger_proximal" />
+                      <geom name="collision_hand_r_ring_finger_proximal_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_ring_finger_proximal" />
+                      <body name="r_ring_finger_proximal_abd" pos="0 -0.0012 -0.0145">
+                        <inertial pos="-1.50525e-07 5.67231e-08 -0.0187995" quat="0.951402 -1.76711e-05 4.20846e-06 0.307951" mass="0.0339" diaginertia="7.0143e-06 7.01376e-06 9.14678e-07" />
+                        <joint name="r_ring_finger_mcp_abd" pos="0 0 0" axis="0 1 0" range="-0.698 0.698" actuatorfrcrange="-0.2 0.2" />
+                        <geom name="r_ring_finger_proximal_abd_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_ring_finger_proximal_abd" />
+                        <geom name="collision_hand_r_ring_finger_proximal_abd_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_ring_finger_proximal_abd" />
+                        <body name="r_ring_finger_middle" pos="0 0 -0.0376">
+                          <inertial pos="4.21336e-08 -0.000247739 -0.0190362" quat="0.707301 0.0108036 -0.0107874 0.706748" mass="0.0212" diaginertia="2.47796e-06 2.40526e-06 6.52508e-07" />
+                          <joint name="r_ring_finger_pip" pos="0 0 0" axis="1 0 0" range="-1.047 2.094" actuatorfrcrange="-0.3 0.3" />
+                          <geom name="r_ring_finger_middle_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_ring_finger_middle" />
+                          <geom name="collision_hand_r_ring_finger_middle_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_ring_finger_middle" />
+                          <site name="right_ring_joint2" pos="0 0 0" />
+                          <body name="r_ring_finger_distal" pos="0 0 -0.0295">
+                            <inertial pos="4.4072e-05 -0.00274489 -0.0071888" quat="0.699984 -0.0998863 -0.106453 -0.69908" mass="0.0049" diaginertia="4.62766e-07 3.64186e-07 1.75928e-07" />
+                            <joint name="r_ring_finger_dip" pos="0 0 0" axis="1 0 0" range="-1.047 1.57" actuatorfrcrange="-0.3 0.3" />
+                            <geom name="r_ring_finger_distal_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_ring_finger_distal" />
+                            <geom name="collision_hand_r_ring_finger_distal_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_ring_finger_distal" />
+                            <site name="r_ring_finger_tip" pos="-3.35366e-05 0.000137601 -0.0245946" size="0.002" />
+                            <site name="right_ring_tip" pos="-3.35366e-05 0.000137601 -0.0245946" size="0.002" />
+                            <site name="track_hand_right_ring_tip" pos="-3.35366e-05 0.000137601 -0.0245946" size="0.002" />
+                            <site name="trace_hand_right_ring_tip" pos="-3.35366e-05 0.000137601 -0.0245946" size="0.002" />
+                            <site name="right_ring_joint3" pos="0 0 0" />
+                            <body name="r_ring_finger_tip_sensor_frame">
+                              <inertial pos="-1.14915e-07 0.00116187 -0.0149691" quat="-0.691304 0.148445 0.148382 0.691409" mass="0.0029" diaginertia="1.1728e-07 9.67777e-08 6.31006e-08" />
+                              <geom name="r_ring_finger_tip_sensor_frame_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="sensor_pad" rgba="0 0 0 1" mesh="r_ring_finger_tip_sensor_frame" />
+                              <geom name="collision_hand_right_ring_0" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_ring_finger_tip_sensor_frame" />
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                    <body name="r_pinky_proximal" pos="-0.035538 -0.000433166 -0.0564795" quat="0.991884 -0.00528714 0.108745 -0.0656783">
+                      <inertial pos="0.00088231 -0.00163613 -0.0071537" quat="0.9774 -0.0868828 0.158136 -0.110156" mass="0.0116" diaginertia="9.42422e-07 8.91212e-07 7.27831e-07" />
+                      <joint name="r_pinky_mcp_flex" pos="0 0 0" axis="1 0 0" range="-1.047 1.57" actuatorfrcrange="-2 2" armature="0.0005" />
+                      <geom name="r_pinky_proximal_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_pinky_proximal" />
+                      <geom name="collision_hand_r_pinky_proximal_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_pinky_proximal" />
+                      <body name="r_pinky_proximal_abd" pos="0 -0.0012 -0.0145">
+                        <inertial pos="1.16014e-06 -4.0742e-07 -0.0167849" quat="0.751538 -1.29767e-05 2.7234e-05 0.65969" mass="0.0304" diaginertia="5.3796e-06 5.37871e-06 8.17801e-07" />
+                        <joint name="r_pinky_mcp_abd" pos="0 0 0" axis="0 1 0" range="-0.698 0.698" actuatorfrcrange="-0.2 0.2" />
+                        <geom name="r_pinky_proximal_abd_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_pinky_proximal_abd" />
+                        <geom name="collision_hand_r_pinky_proximal_abd_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_pinky_proximal_abd" />
+                        <body name="r_pinky_middle" pos="0 0 -0.0336">
+                          <inertial pos="-1.2755e-07 -0.000264377 -0.0178858" quat="0.707091 0.0112786 -0.0112871 0.706942" mass="0.0188" diaginertia="2.05984e-06 1.98686e-06 5.84993e-07" />
+                          <joint name="r_pinky_pip" pos="0 0 0" axis="1 0 0" range="-1.047 2.094" actuatorfrcrange="-0.3 0.3" />
+                          <geom name="r_pinky_middle_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_pinky_middle" />
+                          <geom name="collision_hand_r_pinky_middle_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_pinky_middle" />
+                          <site name="right_pinky_joint2" pos="0 0 0" />
+                          <body name="r_pinky_distal" pos="0 0 -0.0275">
+                            <inertial pos="4.4072e-05 -0.00292889 -0.00711581" quat="0.698642 -0.108881 -0.115436 -0.697653" mass="0.0049" diaginertia="4.62766e-07 3.64186e-07 1.75928e-07" />
+                            <joint name="r_pinky_dip" pos="0 0 0" axis="1 0 0" range="-1.047 1.57" actuatorfrcrange="-0.3 0.3" />
+                            <geom name="r_pinky_distal_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="metal_silver" rgba="0.64 0.66 0.69 1" mesh="r_pinky_distal" />
+                            <geom name="collision_hand_r_pinky_distal_b" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_pinky_distal" />
+                            <site name="r_pinky_tip" pos="-3.35366e-05 -0.000495058 -0.02459" size="0.002" />
+                            <site name="right_pinky_tip" pos="-3.35366e-05 -0.000495058 -0.02459" size="0.002" />
+                            <site name="track_hand_right_pinky_tip" pos="-3.35366e-05 -0.000495058 -0.02459" size="0.002" />
+                            <site name="trace_hand_right_pinky_tip" pos="-3.35366e-05 -0.000495058 -0.02459" size="0.002" />
+                            <site name="right_pinky_joint3" pos="0 0 0" />
+                            <body name="r_pinky_tip_sensor_frame">
+                              <inertial pos="-1.14918e-07 0.000776454 -0.014994" quat="-0.689337 0.157324 0.157262 0.689443" mass="0.0029" diaginertia="1.1728e-07 9.67777e-08 6.31006e-08" />
+                              <geom name="r_pinky_tip_sensor_frame_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" material="sensor_pad" rgba="0 0 0 1" mesh="r_pinky_tip_sensor_frame" />
+                              <geom name="collision_hand_right_pinky_0" type="mesh" group="2" rgba="0.8 0.6 1 0.3" mesh="r_pinky_tip_sensor_frame" />
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="right_object">
+      <inertial mass="0.041" pos="3.36831e-08 -6.3865e-12 -4.31097e-06" quat="0.7071067811865475 0 0 0.7071067811865475" diaginertia="0.000258585 0.000258585 1.26627e-06" />
+      <joint name="right_object_joint" type="free" armature="0.0001" frictionloss="0.0001" />
+      <geom name="right_object_0" type="mesh" contype="0" conaffinity="0" group="3" rgba="0 1 0 1" mesh="right_0" />
+      <geom name="right_object_1" type="mesh" contype="0" conaffinity="0" group="3" rgba="0 1 0 1" mesh="right_1" />
+      <geom name="right_object_2" type="mesh" contype="0" conaffinity="0" group="3" rgba="0 1 0 1" mesh="right_2" />
+      <geom name="right_object_visual" type="mesh" contype="0" conaffinity="0" density="0" rgba="1 1 1 1" mesh="right_visual" />
+      <site name="right_object" pos="0 0 0" size="0.01 0.02 0.03" type="box" />
+      <site name="trace_right_object" pos="0 0 0" size="0.01" group="4" rgba="0 1 0 1" />
+      <site name="track_object_right_thumb_tip" pos="-0.000833578 0.0059407 -0.1256" size="0.01" group="4" rgba="0 1 0 1" />
+      <site name="track_object_right_index_tip" pos="-0.00025465 -0.00599459 -0.1256" size="0.01" group="4" rgba="0 1 0 1" />
+      <site name="track_object_right_middle_tip" pos="-0.000138581 -0.00599706 -0.1256" size="0.01" group="4" rgba="0 1 0 1" />
+      <site name="track_object_right_ring_tip" pos="0.00126408 -0.00586533 -0.1256" size="0.01" group="4" rgba="0 1 0 1" />
+      <site name="track_object_right_pinky_tip" pos="0.00336055 -0.00206074 -0.1256" size="0.01" group="4" rgba="0 1 0 1" />
+    </body>
+  </worldbody>
+  <contact>
+    <pair geom1="floor" geom2="collision_hand_r_mount_b" name="collision_hand_r_mount_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_wrist_b" name="collision_hand_r_wrist_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_thumb_proximal_b" name="collision_hand_r_thumb_proximal_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_thumb_proximal_abd_b" name="collision_hand_r_thumb_proximal_abd_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_thumb_middle_b" name="collision_hand_r_thumb_middle_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_thumb_distal_b" name="collision_hand_r_thumb_distal_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_thumb_0" name="collision_hand_right_thumb_0_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_index_finger_proximal_b" name="collision_hand_r_index_finger_proximal_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_index_finger_proximal_abd_b" name="collision_hand_r_index_finger_proximal_abd_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_index_finger_middle_b" name="collision_hand_r_index_finger_middle_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_index_finger_distal_b" name="collision_hand_r_index_finger_distal_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_index_0" name="collision_hand_right_index_0_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_middle_finger_proximal_b" name="collision_hand_r_middle_finger_proximal_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_middle_finger_proximal_abd_b" name="collision_hand_r_middle_finger_proximal_abd_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_middle_finger_middle_b" name="collision_hand_r_middle_finger_middle_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_middle_finger_distal_b" name="collision_hand_r_middle_finger_distal_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_middle_0" name="collision_hand_right_middle_0_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_ring_finger_proximal_b" name="collision_hand_r_ring_finger_proximal_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_ring_finger_proximal_abd_b" name="collision_hand_r_ring_finger_proximal_abd_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_ring_finger_middle_b" name="collision_hand_r_ring_finger_middle_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_ring_finger_distal_b" name="collision_hand_r_ring_finger_distal_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_ring_0" name="collision_hand_right_ring_0_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_pinky_proximal_b" name="collision_hand_r_pinky_proximal_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_pinky_proximal_abd_b" name="collision_hand_r_pinky_proximal_abd_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_pinky_middle_b" name="collision_hand_r_pinky_middle_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_r_pinky_distal_b" name="collision_hand_r_pinky_distal_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_pinky_0" name="collision_hand_right_pinky_0_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="right_object_0" name="floor_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="right_object_1" name="floor_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="right_object_2" name="floor_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_mount_b" geom2="right_object_0" name="collision_hand_r_mount_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_mount_b" geom2="right_object_1" name="collision_hand_r_mount_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_mount_b" geom2="right_object_2" name="collision_hand_r_mount_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_wrist_b" geom2="right_object_0" name="collision_hand_r_wrist_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_wrist_b" geom2="right_object_1" name="collision_hand_r_wrist_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_wrist_b" geom2="right_object_2" name="collision_hand_r_wrist_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_thumb_proximal_b" geom2="right_object_0" name="collision_hand_r_thumb_proximal_b_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_thumb_proximal_b" geom2="right_object_1" name="collision_hand_r_thumb_proximal_b_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_thumb_proximal_b" geom2="right_object_2" name="collision_hand_r_thumb_proximal_b_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_thumb_proximal_abd_b" geom2="right_object_0" name="collision_hand_r_thumb_proximal_abd_b_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_thumb_proximal_abd_b" geom2="right_object_1" name="collision_hand_r_thumb_proximal_abd_b_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_thumb_proximal_abd_b" geom2="right_object_2" name="collision_hand_r_thumb_proximal_abd_b_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_thumb_middle_b" geom2="right_object_0" name="collision_hand_r_thumb_middle_b_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_thumb_middle_b" geom2="right_object_1" name="collision_hand_r_thumb_middle_b_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_thumb_middle_b" geom2="right_object_2" name="collision_hand_r_thumb_middle_b_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_thumb_distal_b" geom2="right_object_0" name="collision_hand_r_thumb_distal_b_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_thumb_distal_b" geom2="right_object_1" name="collision_hand_r_thumb_distal_b_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_thumb_distal_b" geom2="right_object_2" name="collision_hand_r_thumb_distal_b_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_0" geom2="collision_hand_right_index_0" name="collision_hand_right_thumb_0_collision_hand_right_index_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_0" geom2="collision_hand_right_middle_0" name="collision_hand_right_thumb_0_collision_hand_right_middle_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_0" geom2="collision_hand_right_ring_0" name="collision_hand_right_thumb_0_collision_hand_right_ring_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_0" geom2="collision_hand_right_pinky_0" name="collision_hand_right_thumb_0_collision_hand_right_pinky_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_0" geom2="right_object_0" name="collision_hand_right_thumb_0_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_0" geom2="right_object_1" name="collision_hand_right_thumb_0_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_0" geom2="right_object_2" name="collision_hand_right_thumb_0_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_index_finger_proximal_b" geom2="right_object_0" name="collision_hand_r_index_finger_proximal_b_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_index_finger_proximal_b" geom2="right_object_1" name="collision_hand_r_index_finger_proximal_b_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_index_finger_proximal_b" geom2="right_object_2" name="collision_hand_r_index_finger_proximal_b_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_index_finger_proximal_abd_b" geom2="right_object_0" name="collision_hand_r_index_finger_proximal_abd_b_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_index_finger_proximal_abd_b" geom2="right_object_1" name="collision_hand_r_index_finger_proximal_abd_b_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_index_finger_proximal_abd_b" geom2="right_object_2" name="collision_hand_r_index_finger_proximal_abd_b_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_index_finger_middle_b" geom2="right_object_0" name="collision_hand_r_index_finger_middle_b_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_index_finger_middle_b" geom2="right_object_1" name="collision_hand_r_index_finger_middle_b_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_index_finger_middle_b" geom2="right_object_2" name="collision_hand_r_index_finger_middle_b_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_index_finger_distal_b" geom2="right_object_0" name="collision_hand_r_index_finger_distal_b_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_index_finger_distal_b" geom2="right_object_1" name="collision_hand_r_index_finger_distal_b_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_index_finger_distal_b" geom2="right_object_2" name="collision_hand_r_index_finger_distal_b_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_0" geom2="collision_hand_right_middle_0" name="collision_hand_right_index_0_collision_hand_right_middle_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_0" geom2="collision_hand_right_ring_0" name="collision_hand_right_index_0_collision_hand_right_ring_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_0" geom2="collision_hand_right_pinky_0" name="collision_hand_right_index_0_collision_hand_right_pinky_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_0" geom2="right_object_0" name="collision_hand_right_index_0_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_0" geom2="right_object_1" name="collision_hand_right_index_0_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_0" geom2="right_object_2" name="collision_hand_right_index_0_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_middle_finger_proximal_b" geom2="right_object_0" name="collision_hand_r_middle_finger_proximal_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_middle_finger_proximal_b" geom2="right_object_1" name="collision_hand_r_middle_finger_proximal_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_middle_finger_proximal_b" geom2="right_object_2" name="collision_hand_r_middle_finger_proximal_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_middle_finger_proximal_abd_b" geom2="right_object_0" name="collision_hand_r_middle_finger_proximal_abd_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_middle_finger_proximal_abd_b" geom2="right_object_1" name="collision_hand_r_middle_finger_proximal_abd_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_middle_finger_proximal_abd_b" geom2="right_object_2" name="collision_hand_r_middle_finger_proximal_abd_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_middle_finger_middle_b" geom2="right_object_0" name="collision_hand_r_middle_finger_middle_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_middle_finger_middle_b" geom2="right_object_1" name="collision_hand_r_middle_finger_middle_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_middle_finger_middle_b" geom2="right_object_2" name="collision_hand_r_middle_finger_middle_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_middle_finger_distal_b" geom2="right_object_0" name="collision_hand_r_middle_finger_distal_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_middle_finger_distal_b" geom2="right_object_1" name="collision_hand_r_middle_finger_distal_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_middle_finger_distal_b" geom2="right_object_2" name="collision_hand_r_middle_finger_distal_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_0" geom2="collision_hand_right_ring_0" name="collision_hand_right_middle_0_collision_hand_right_ring_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_0" geom2="collision_hand_right_pinky_0" name="collision_hand_right_middle_0_collision_hand_right_pinky_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_0" geom2="right_object_0" name="collision_hand_right_middle_0_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_0" geom2="right_object_1" name="collision_hand_right_middle_0_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_0" geom2="right_object_2" name="collision_hand_right_middle_0_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_ring_finger_proximal_b" geom2="right_object_0" name="collision_hand_r_ring_finger_proximal_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_ring_finger_proximal_b" geom2="right_object_1" name="collision_hand_r_ring_finger_proximal_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_ring_finger_proximal_b" geom2="right_object_2" name="collision_hand_r_ring_finger_proximal_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_ring_finger_proximal_abd_b" geom2="right_object_0" name="collision_hand_r_ring_finger_proximal_abd_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_ring_finger_proximal_abd_b" geom2="right_object_1" name="collision_hand_r_ring_finger_proximal_abd_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_ring_finger_proximal_abd_b" geom2="right_object_2" name="collision_hand_r_ring_finger_proximal_abd_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_ring_finger_middle_b" geom2="right_object_0" name="collision_hand_r_ring_finger_middle_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_ring_finger_middle_b" geom2="right_object_1" name="collision_hand_r_ring_finger_middle_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_ring_finger_middle_b" geom2="right_object_2" name="collision_hand_r_ring_finger_middle_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_ring_finger_distal_b" geom2="right_object_0" name="collision_hand_r_ring_finger_distal_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_ring_finger_distal_b" geom2="right_object_1" name="collision_hand_r_ring_finger_distal_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_ring_finger_distal_b" geom2="right_object_2" name="collision_hand_r_ring_finger_distal_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_0" geom2="collision_hand_right_pinky_0" name="collision_hand_right_ring_0_collision_hand_right_pinky_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_0" geom2="right_object_0" name="collision_hand_right_ring_0_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_0" geom2="right_object_1" name="collision_hand_right_ring_0_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_0" geom2="right_object_2" name="collision_hand_right_ring_0_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_pinky_proximal_b" geom2="right_object_0" name="collision_hand_r_pinky_proximal_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_pinky_proximal_b" geom2="right_object_1" name="collision_hand_r_pinky_proximal_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_pinky_proximal_b" geom2="right_object_2" name="collision_hand_r_pinky_proximal_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_pinky_proximal_abd_b" geom2="right_object_0" name="collision_hand_r_pinky_proximal_abd_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_pinky_proximal_abd_b" geom2="right_object_1" name="collision_hand_r_pinky_proximal_abd_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_pinky_proximal_abd_b" geom2="right_object_2" name="collision_hand_r_pinky_proximal_abd_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_pinky_middle_b" geom2="right_object_0" name="collision_hand_r_pinky_middle_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_pinky_middle_b" geom2="right_object_1" name="collision_hand_r_pinky_middle_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_pinky_middle_b" geom2="right_object_2" name="collision_hand_r_pinky_middle_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_pinky_distal_b" geom2="right_object_0" name="collision_hand_r_pinky_distal_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_pinky_distal_b" geom2="right_object_1" name="collision_hand_r_pinky_distal_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_r_pinky_distal_b" geom2="right_object_2" name="collision_hand_r_pinky_distal_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_0" geom2="right_object_0" name="collision_hand_right_pinky_0_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_0" geom2="right_object_1" name="collision_hand_right_pinky_0_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_0" geom2="right_object_2" name="collision_hand_right_pinky_0_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <exclude body1="r_wrist" body2="r_thumb_proximal" />
+    <exclude body1="r_wrist" body2="r_thumb_proximal_abd" />
+    <exclude body1="r_wrist" body2="r_index_finger_proximal" />
+    <exclude body1="r_wrist" body2="r_index_finger_proximal_abd" />
+    <exclude body1="r_wrist" body2="r_middle_finger_proximal" />
+    <exclude body1="r_wrist" body2="r_middle_finger_proximal_abd" />
+    <exclude body1="r_wrist" body2="r_ring_finger_proximal" />
+    <exclude body1="r_wrist" body2="r_ring_finger_proximal_abd" />
+    <exclude body1="r_wrist" body2="r_pinky_proximal" />
+    <exclude body1="r_wrist" body2="r_pinky_proximal_abd" />
+    <exclude body1="r_thumb_distal" body2="r_thumb_tip_sensor_frame" />
+    <exclude body1="r_index_finger_distal" body2="r_index_finger_tip_sensor_frame" />
+    <exclude body1="r_middle_finger_distal" body2="r_middle_finger_tip_sensor_frame" />
+    <exclude body1="r_ring_finger_distal" body2="r_ring_finger_tip_sensor_frame" />
+    <exclude body1="r_pinky_distal" body2="r_pinky_tip_sensor_frame" />
+  </contact>
+  <actuator>
+    <general name="right_base_tx" class="floating" joint="right_base_tx" ctrlrange="-5 5" forcelimited="true" forcerange="-200 200" />
+    <general name="right_base_ty" class="floating" joint="right_base_ty" ctrlrange="-5 5" forcelimited="true" forcerange="-200 200" />
+    <general name="right_base_tz" class="floating" joint="right_base_tz" ctrlrange="-5 5" forcelimited="true" forcerange="-200 200" />
+    <general name="right_base_rx" class="floating" joint="right_base_rx" ctrlrange="-6.28318 6.28318" forcelimited="true" forcerange="-20 20" />
+    <general name="right_base_ry" class="floating" joint="right_base_ry" ctrlrange="-6.28318 6.28318" forcelimited="true" forcerange="-20 20" />
+    <general name="right_base_rz" class="floating" joint="right_base_rz" ctrlrange="-6.28318 6.28318" forcelimited="true" forcerange="-20 20" />
+    <general name="r_THJ0" joint="r_thumb_cmc_flex" ctrlrange="-1.187 1.291" forcerange="-0.6 0.6" biastype="affine" gainprm="0.408447" biasprm="0 -0.408447 -0.020882" />
+    <general name="r_THJ1" joint="r_thumb_cmc_abd" ctrlrange="-1.484 0.698" forcerange="-0.6 0.6" biastype="affine" gainprm="0.68586" biasprm="0 -0.68586 -0.0306109" />
+    <general name="r_THJ2" joint="r_thumb_mcp" ctrlrange="-1.047 1.57" forcerange="-0.3 0.3" biastype="affine" gainprm="0.239111" biasprm="0 -0.239111 -0.0101815" />
+    <general name="r_THJ3" joint="r_thumb_ip" ctrlrange="-1.047 1.57" forcerange="-0.3 0.3" biastype="affine" gainprm="0.207361" biasprm="0 -0.207361 -0.00909699" />
+    <general name="r_FFJ0" joint="r_index_finger_mcp_flex" ctrlrange="-1.047 1.57" forcerange="-2 2" biastype="affine" gainprm="0.373522" biasprm="0 -0.373522 -0.0188227" />
+    <general name="r_FFJ1" joint="r_index_finger_mcp_abd" ctrlrange="-0.698 0.698" forcerange="-0.2 0.2" biastype="affine" gainprm="0.455924" biasprm="0 -0.455924 -0.0197982" />
+    <general name="r_FFJ2" joint="r_index_finger_pip" ctrlrange="-1.047 2.094" forcerange="-0.3 0.3" biastype="affine" gainprm="0.243684" biasprm="0 -0.243684 -0.010477" />
+    <general name="r_FFJ3" joint="r_index_finger_dip" ctrlrange="-1.047 1.57" forcerange="-0.3 0.3" biastype="affine" gainprm="0.18027" biasprm="0 -0.18027 -0.00824021" />
+    <general name="r_MFJ0" joint="r_middle_finger_mcp_flex" ctrlrange="-1.047 1.57" forcerange="-2 2" biastype="affine" gainprm="0.368709" biasprm="0 -0.368709 -0.0184862" />
+    <general name="r_MFJ1" joint="r_middle_finger_mcp_abd" ctrlrange="-0.698 0.698" forcerange="-0.2 0.2" biastype="affine" gainprm="0.416425" biasprm="0 -0.416425 -0.0180329" />
+    <general name="r_MFJ2" joint="r_middle_finger_pip" ctrlrange="-1.047 2.094" forcerange="-0.3 0.3" biastype="affine" gainprm="0.222186" biasprm="0 -0.222186 -0.0095922" />
+    <general name="r_MFJ3" joint="r_middle_finger_dip" ctrlrange="-1.047 1.57" forcerange="-0.3 0.3" biastype="affine" gainprm="0.194276" biasprm="0 -0.194276 -0.00915299" />
+    <general name="r_RFJ0" joint="r_ring_finger_mcp_flex" ctrlrange="-1.047 1.57" forcerange="-2 2" biastype="affine" gainprm="0.357182" biasprm="0 -0.357182 -0.0183766" />
+    <general name="r_RFJ1" joint="r_ring_finger_mcp_abd" ctrlrange="-0.698 0.698" forcerange="-0.2 0.2" biastype="affine" gainprm="0.429773" biasprm="0 -0.429773 -0.018677" />
+    <general name="r_RFJ2" joint="r_ring_finger_pip" ctrlrange="-1.047 2.094" forcerange="-0.3 0.3" biastype="affine" gainprm="0.249302" biasprm="0 -0.249302 -0.0105951" />
+    <general name="r_RFJ3" joint="r_ring_finger_dip" ctrlrange="-1.047 1.57" forcerange="-0.3 0.3" biastype="affine" gainprm="0.228503" biasprm="0 -0.228503 -0.0099176" />
+    <general name="r_LFJ0" joint="r_pinky_mcp_flex" ctrlrange="-1.047 1.57" forcerange="-2 2" biastype="affine" gainprm="0.365533" biasprm="0 -0.365533 -0.018617" />
+    <general name="r_LFJ1" joint="r_pinky_mcp_abd" ctrlrange="-0.698 0.698" forcerange="-0.2 0.2" biastype="affine" gainprm="0.413931" biasprm="0 -0.413931 -0.0187322" />
+    <general name="r_LFJ2" joint="r_pinky_pip" ctrlrange="-1.047 2.094" forcerange="-0.3 0.3" biastype="affine" gainprm="0.227294" biasprm="0 -0.227294 -0.00951005" />
+    <general name="r_LFJ3" joint="r_pinky_dip" ctrlrange="-1.047 1.57" forcerange="-0.3 0.3" biastype="affine" gainprm="0.196472" biasprm="0 -0.196472 -0.0090173" />
+  </actuator>
+  <sensor>
+    <accelerometer site="r_wrist_imu_frame" name="r_wrist_imu_acc" />
+    <gyro site="r_wrist_imu_frame" name="r_wrist_imu_gyro" />
+  </sensor>
+</mujoco>

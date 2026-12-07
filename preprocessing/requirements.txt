@@ -1,0 +1,5 @@
+loguru==0.7.3
+pypose==0.9.5
+rtree==1.4.1
+osqp==1.1.3
+huggingface_hub>=1.0,<2

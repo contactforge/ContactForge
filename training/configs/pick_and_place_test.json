@@ -1,0 +1,34 @@
+{
+  "name": "pick_and_place_test",
+  "hand_config": "configs/hands/sharpa_w01.json",
+  "dataset_file": "datasets/manifests/pick_and_place_test.json",
+  "sequences": null,
+  "wm_checkpoint": null,
+  "learner": {
+    "ckpt_every": 25
+  },
+  "runtime": {},
+  "curriculum": {
+    "evaluation_enabled": true,
+    "early_stop_successes": 1,
+    "eval_every": 25,
+    "early_stop_at_max_stage": false,
+    "reuse_evaluation": true,
+    "evaluation_score_rewards": false,
+    "failure_tail_seconds": 0.0,
+    "enabled": true
+  },
+  "async_evaluation": {
+    "enabled": true,
+    "gpus": [
+      1
+    ],
+    "workers_per_gpu": 2,
+    "threads_per_worker": 1,
+    "poll_seconds": 1.0
+  },
+  "training_gpu": 0,
+  "training_mode": "per_sequence",
+  "sequence_workers": 1,
+  "hyperparameters": "training/configs/hyperparameters.json"
+}

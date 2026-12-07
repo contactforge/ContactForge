@@ -1,0 +1,128 @@
+{
+  "format": "contactforge.collision_hulls.v1",
+  "hand": "sharpa_w01",
+  "max_sampled_support_error_m": 0.0002,
+  "directions": 2048,
+  "candidates": [
+    256,
+    512,
+    1024
+  ],
+  "meshes": {
+    "cbe5c2194d12d2904665bc511628589725055f582bf5e5a27459f83621e893a6": {
+      "name": "right_thumb_DP",
+      "maxhullvert": 256,
+      "max_sampled_support_error_m": 4.32454558367823e-05
+    },
+    "9a72af193cd28aa3f8324e3f18e507728ebe54b3fed67c6f6a633a7c63c41f20": {
+      "name": "thumb_elastomer",
+      "maxhullvert": 256,
+      "max_sampled_support_error_m": 0.00016290384373843225
+    },
+    "7e8580c6b09ac06991a052e247f6a45a16d95411f6ba0686a20ffa53cc1fd1b6": {
+      "name": "MCP_VL",
+      "maxhullvert": 256,
+      "max_sampled_support_error_m": 6.130503411946528e-05
+    },
+    "dbdffb23bd5e3781892ae24e7f368847bcfe54e9cee144cd0310fed812a8a0c9": {
+      "name": "right_PP",
+      "maxhullvert": 256,
+      "max_sampled_support_error_m": 0.00018135760240008797
+    },
+    "e9fd88acb0ed61c7003dcf81bca02d5c1f81b8b9102ef6f49d6788bcc1b22dd1": {
+      "name": "right_DP",
+      "maxhullvert": 256,
+      "max_sampled_support_error_m": 5.549422440443569e-05
+    },
+    "011e448729c6a1aa0b935633acb85c2490e70b15fa9ff0f9531d49682cf70390": {
+      "name": "elastomer",
+      "maxhullvert": 256,
+      "max_sampled_support_error_m": 9.875147572919324e-05
+    },
+    "0ef8faa14fdba7ba42a0daf3de7c8728233f541f3968371d3423ec9edde03e36": {
+      "name": "right_hand_C_MC",
+      "maxhullvert": 512,
+      "max_sampled_support_error_m": 0.0
+    },
+    "93513c2f66ba17155891383f58aefdd6c8e73c7780e9f9ebf5e4ccb91440d76d": {
+      "name": "right_MP",
+      "maxhullvert": 512,
+      "max_sampled_support_error_m": 0.0
+    },
+    "1d58691786cb3314b4447894655ba227411995f8e86ab3051bf29be8fb4653b0": {
+      "name": "right_pinky_MC",
+      "maxhullvert": 512,
+      "max_sampled_support_error_m": 0.0
+    },
+    "a987d5677df431abe653751c54b81b76406574074c2659002197e948960915e6": {
+      "name": "right_thumb_PP",
+      "maxhullvert": 1024,
+      "max_sampled_support_error_m": 0.0
+    },
+    "2e9b41a5be509184c9433559b270c849decf2405da8f774de37e310264119622": {
+      "name": "capture_pen_0",
+      "maxhullvert": 1024,
+      "max_sampled_support_error_m": 0.000199317983111659
+    },
+    "b3dd98ab0a152d72a05a0a170c752a4232f6988d9ab637bed851352c45172c48": {
+      "name": "right_thumb_MC",
+      "maxhullvert": 0,
+      "max_sampled_support_error_m": 0.0
+    },
+    "7072c517ae46979d4148125ffa56b9bd507f5a1b58d67cd33cd7cf0351fc3c72": {
+      "name": "capture_pen_0",
+      "maxhullvert": 1024,
+      "max_sampled_support_error_m": 0.00012916488280780708
+    },
+    "263844aed9fac06f5e8c07d44826a2447c349fdef8b00d7e0cf08297fc63169a": {
+      "name": "capture_pen_0",
+      "maxhullvert": 1024,
+      "max_sampled_support_error_m": 0.00018075493234901568
+    },
+    "4ec02f272a9ba508cb8d78b8e6b1e7bc6d47dce659db369e72b402019892181b": {
+      "name": "capture_pen_0",
+      "maxhullvert": 512,
+      "max_sampled_support_error_m": 0.0001430407470545056
+    },
+    "837c38a7f29528233cc31440f0d0e28a9c9a0f7bba5cbbbb796dff41f8e90984": {
+      "name": "capture_pen_0",
+      "maxhullvert": 512,
+      "max_sampled_support_error_m": 0.00017059843040221137
+    },
+    "6beee6de1e63ec7df90001e344fca6ba7f8ff200c0403e890b7465b37b55181e": {
+      "name": "capture_pen_0",
+      "maxhullvert": 256,
+      "max_sampled_support_error_m": 4.616810330843046e-06
+    },
+    "be4c74964899eb4e78afe7380f9e938b2f2773bf10c8819148d1a711d86f7973": {
+      "name": "capture_pen_0",
+      "maxhullvert": 256,
+      "max_sampled_support_error_m": 9.833319071966828e-05
+    },
+    "caf1b5ed4484349f82d7e8cbe2873c2c4657884a2aa11ecdf4840e26bb40fd56": {
+      "name": "capture_pen_0",
+      "maxhullvert": 256,
+      "max_sampled_support_error_m": 2.163008509310782e-06
+    },
+    "0e7d4b2cd21408ba4ed0c5c39bd1722b3898498a61dc780cec3cc416d90c407c": {
+      "name": "capture_pen_0",
+      "maxhullvert": 256,
+      "max_sampled_support_error_m": 6.286920270284768e-05
+    },
+    "33fa7c6531c0280112a2d950865a4d0ac49c58a885e811280130f4b147cdd438": {
+      "name": "capture_pen_0",
+      "maxhullvert": 256,
+      "max_sampled_support_error_m": 0.0
+    },
+    "a5db4bebddac1455fc06f4030e9978a6b1955016a32d8bbe02ac10fb2ac62258": {
+      "name": "capture_pen_1",
+      "maxhullvert": 256,
+      "max_sampled_support_error_m": 0.0
+    },
+    "477f9d374d9a94cfd2d8c3b473333233ac209d91e0b9f508c57bc377422c6f2c": {
+      "name": "capture_pen_2",
+      "maxhullvert": 256,
+      "max_sampled_support_error_m": 4.197322735878528e-05
+    }
+  }
+}

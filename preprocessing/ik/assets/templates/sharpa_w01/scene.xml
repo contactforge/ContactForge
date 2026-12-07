@@ -1,0 +1,452 @@
+<mujoco model="sharpa_w01_right">
+  <compiler angle="radian" meshdir="assets" />
+  <option timestep="0.0005" integrator="implicitfast" gravity="0 0 -9.81" />
+  <default>
+    <site size="0.003 0.005 0.005" group="3" rgba="1 0 0 1" />
+    <default class="CMC_joint">
+      <joint armature="0.0032" damping="4.2e-05" frictionloss="0.132" />
+    </default>
+    <default class="PCMC_joint">
+      <joint armature="0.00012" damping="4.2e-05" frictionloss="0.012" />
+    </default>
+    <default class="MCP_joint">
+      <joint armature="0.00265" damping="2.38e-05" frictionloss="0.07456" />
+    </default>
+    <default class="PIP_joint">
+      <joint armature="0.0006" damping="4.06e-06" frictionloss="0.01276" />
+    </default>
+    <default class="DIP_joint">
+      <joint armature="0.00042" damping="1.21e-06" frictionloss="0.00378738" />
+    </default>
+    <default class="elastomer_geom">
+      <geom solref="0.06 0.9" />
+    </default>
+    <default class="floating">
+      <joint armature="1" />
+      <general biastype="affine" gainprm="1000" biasprm="0 -1000 1" />
+    </default>
+  </default>
+  <asset>
+    <texture type="cube" colorspace="auto" name="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072" />
+    <texture type="cube" colorspace="auto" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3" markrgb="0.8 0.8 0.8" width="300" height="1800" />
+    <material name="right_groundplane" rgba="0.2 0.3 0.4 1" />
+    <material name="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2" />
+    <mesh name="right_hand_C_MC_visual" file="0000_right_hand_C_MC_visual_.STL" />
+    <mesh name="right_hand_C_MC" file="0001_right_hand_C_MC.STL" />
+    <mesh name="right_thumb_CMC_VL_visual" file="0002_right_thumb_CMC_VL_visual.STL" />
+    <mesh name="right_thumb_MC_visual" file="0003_right_thumb_MC_visual.STL" />
+    <mesh name="right_thumb_MC" file="0004_right_thumb_MC.STL" />
+    <mesh name="right_thumb_MCP_VL_visual" file="0005_right_thumb_MCP_VL_visual.STL" />
+    <mesh name="right_thumb_PP_visual" file="0006_right_thumb_PP_visual.STL" />
+    <mesh name="right_thumb_PP" file="0007_right_thumb_PP.STL" />
+    <mesh name="right_thumb_DP_visual" file="0008_DP_Visual_HB1_TH.STL" />
+    <mesh name="right_thumb_DP" file="0009_DP_HB1_TH.STL" />
+    <mesh name="thumb_elastomer" file="0010_elastomer_HB1_TH.STL" />
+    <mesh name="right_MCP_VL_visual" file="0011_right_MCP_VL_visual.STL" />
+    <mesh name="MCP_VL" file="0012_MCP_VL.STL" />
+    <mesh name="right_PP_visual" file="0013_right_PP_visual.STL" />
+    <mesh name="right_PP" file="0014_right_PP.STL" />
+    <mesh name="right_MP_visual" file="0015_right_MP_visual.STL" />
+    <mesh name="right_MP" file="0016_right_MP.STL" />
+    <mesh name="right_DP_visual" file="0017_DP_visual_HB1_4F.STL" />
+    <mesh name="right_DP" file="0018_DP_HB1_4F.STL" />
+    <mesh name="elastomer" file="0019_elastomer_HB1_4F.STL" />
+    <mesh name="right_pinky_MC_visual" file="0020_right_pinky_MC_visual.STL" />
+    <mesh name="right_pinky_MC" file="0021_right_pinky_MC.STL" />
+    <mesh name="right_visual" file="0022_visual.obj" />
+    <mesh name="right_0" file="0023_0.obj" />
+    <mesh name="right_1" file="0024_1.obj" />
+    <mesh name="right_2" file="0025_2.obj" />
+  </asset>
+  <worldbody>
+    <geom name="floor" size="0 0 0.05" pos="0 0 -0.001" type="plane" material="right_groundplane" />
+    <camera name="front" pos="0.031 0.941 0.844" quat="0.0150738 0.00673439 0.407848 0.912901" mode="trackcom" />
+    <body name="right_base_tx">
+      <inertial pos="0 0 0" mass="0.1" diaginertia="0.01 0.01 0.01" />
+      <joint name="right_base_tx" class="floating" pos="0 0 0" axis="1 0 0" type="slide" range="-5 5" />
+      <body name="right_base_ty">
+        <inertial pos="0 0 0" mass="0.1" diaginertia="0.01 0.01 0.01" />
+        <joint name="right_base_ty" class="floating" pos="0 0 0" axis="0 1 0" type="slide" range="-5 5" />
+        <body name="right_base_tz">
+          <inertial pos="0 0 0" mass="0.1" diaginertia="0.01 0.01 0.01" />
+          <joint name="right_base_tz" class="floating" pos="0 0 0" axis="0 0 1" type="slide" range="-5 5" />
+          <body name="right_base_rx">
+            <inertial pos="0 0 0" mass="0.1" diaginertia="0.01 0.01 0.01" />
+            <joint name="right_base_rx" class="floating" pos="0 0 0" axis="1 0 0" range="-6.28318 6.28318" />
+            <body name="right_base_ry">
+              <inertial pos="0 0 0" mass="0.1" diaginertia="0.01 0.01 0.01" />
+              <joint name="right_base_ry" class="floating" pos="0 0 0" axis="0 1 0" range="-6.28318 6.28318" />
+              <body name="right_base_rz">
+                <inertial pos="0 0 0" mass="0.1" diaginertia="0.01 0.01 0.01" />
+                <joint name="right_base_rz" class="floating" pos="0 0 0" axis="0 0 1" range="-6.28318 6.28318" />
+                <body name="right_hand_C_MC">
+                  <inertial pos="-0.00216 0.00536 0.04011" quat="0.713832 -0.0659364 0.0757239 0.693082" mass="0.6506" diaginertia="0.000814964 0.000674257 0.00027314" />
+                  <geom name="right_hand_C_MC_visual" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_hand_C_MC_visual" />
+                  <geom name="collision_hand_right_hand_C_MC_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="right_hand_C_MC" />
+                  <site name="right_palm" pos="0 0 0" quat="0.998434 -0.0503486 -0.00122736 -0.024339" />
+                  <body name="right_thumb_CMC_VL" pos="0.01 0.026 0.0214" quat="-2.59734e-06 0.707105 0.707108 -2.59735e-06">
+                    <inertial pos="-0.00065 0.0002 0" quat="0.434754 0.557664 -0.434754 0.557664" mass="0.0025" diaginertia="2.6e-07 2.12661e-07 1.34339e-07" />
+                    <joint name="right_thumb_CMC_FE" class="CMC_joint" pos="0 0 0" axis="0 0 1" range="-0.1745 1.9199" />
+                    <geom name="right_thumb_CMC_VL_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_thumb_CMC_VL_visual" />
+                    <body name="right_thumb_MC" pos="0 -0.005 0" quat="0.65328 -0.653282 0.270598 0.270599">
+                      <inertial pos="0.03643 -0.01024 0.00517" quat="-0.151259 0.696943 -0.154462 0.683763" mass="0.13587" diaginertia="4.69153e-05 4.29066e-05 1.92101e-05" />
+                      <joint name="right_thumb_CMC_AA" class="CMC_joint" pos="0 0 0" axis="0 0 1" range="-0.3491 0.3491" />
+                      <geom name="right_thumb_MC_visual" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_thumb_MC_visual" />
+                      <geom name="collision_hand_right_thumb_MC_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="right_thumb_MC" />
+                      <body name="right_thumb_MCP_VL" pos="0.065 -0.006 0.010392" quat="0.965926 0.25882 0 0">
+                        <inertial pos="-1.29e-09 -1.1e-10 0" quat="0.515163 0.484363 -0.515163 0.484363" mass="0.0025" diaginertia="2.6e-07 2.12661e-07 1.34339e-07" />
+                        <joint name="right_thumb_MCP_FE" class="MCP_joint" pos="0 0 0" axis="0 0 1" range="-0.5236 1.3963" />
+                        <geom name="right_thumb_MCP_VL_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_thumb_MCP_VL_visual" />
+                        <body name="right_thumb_PP" quat="0.707105 -0.707108 0 0">
+                          <inertial pos="0.021256 -0.00095 -0.00092" quat="0.44358 0.511613 0.483631 0.554609" mass="0.03078" diaginertia="6.08344e-06 5.91207e-06 1.22148e-06" />
+                          <joint name="right_thumb_MCP_AA" class="MCP_joint" pos="0 0 0" axis="0 0 1" range="-0.3491 0.3491" />
+                          <geom name="right_thumb_PP_visual" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_thumb_PP_visual" />
+                          <geom name="collision_hand_right_thumb_PP_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="right_thumb_PP" />
+                          <site name="right_thumb_joint2" pos="0 0 0" />
+                          <body name="right_thumb_DP" pos="0.039 0 0" quat="0.707105 0.707108 0 0">
+                            <inertial pos="0.00821817 -0.00177722 -0.000997218" quat="-0.255985 0.713848 -0.187441 0.624306" mass="0.007981" diaginertia="1.0905e-06 1.04136e-06 2.95182e-07" />
+                            <joint name="right_thumb_IP" class="PIP_joint" pos="0 0 0" axis="0 0 1" range="0 1.7453" />
+                            <geom name="right_thumb_DP_visual" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_thumb_DP_visual" />
+                            <geom name="collision_hand_right_thumb_DP_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="right_thumb_DP" />
+                            <geom name="right_thumb_elastomer_visual" quat="0.499998 0.5 -0.5 0.500002" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.2 1 0.2 1" mesh="thumb_elastomer" />
+                            <geom name="collision_hand_right_thumb_0" class="elastomer_geom" quat="0.499998 0.5 -0.5 0.500002" type="mesh" group="3" rgba="0.2 1 0.2 1" mesh="thumb_elastomer" />
+                            <site name="right_thumb_tip" pos="0.027611 1.01421e-07 1.01421e-07" quat="0.5 0.499998 0.500002 0.5" />
+                            <site name="track_hand_right_thumb_tip" pos="0.027611 1.01421e-07 1.01421e-07" quat="0.5 0.499998 0.500002 0.5" />
+                            <site name="trace_hand_right_thumb_tip" pos="0.027611 1.01421e-07 1.01421e-07" quat="0.5 0.499998 0.500002 0.5" />
+                            <site name="right_thumb_joint3" pos="0 0 0" />
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                  <body name="right_index_MCP_VL" pos="0.001 0.0303 0.0959" quat="0.499998 -0.500002 -0.5 -0.5">
+                    <inertial pos="-0.0092 0.0013 0" quat="0.519686 0.479506 -0.519686 0.479506" mass="0.00221" diaginertia="2.23e-07 1.77435e-07 1.09965e-07" />
+                    <joint name="right_index_MCP_FE" class="MCP_joint" pos="0 0 0" axis="0 0 1" range="-0.174533 1.5708" />
+                    <geom name="right_index_MCP_VL_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_MCP_VL_visual" />
+                    <geom name="collision_hand_right_index_MCP_VL_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="MCP_VL" />
+                    <body name="right_index_PP" quat="0.707105 -0.707108 0 0">
+                      <inertial pos="0.027 0.00055 0.00068" quat="0.512565 0.504813 0.502719 0.479286" mass="0.04741" diaginertia="1.14061e-05 1.10467e-05 2.15425e-06" />
+                      <joint name="right_index_MCP_AA" class="MCP_joint" pos="0 0 0" axis="0 0 1" range="-0.3491 0.3491" />
+                      <geom name="right_index_PP_visual" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_PP_visual" />
+                      <geom name="collision_hand_right_index_PP_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="right_PP" />
+                      <body name="right_index_MP" pos="0.047 0 0" quat="0.707105 0.707108 0 0">
+                        <inertial pos="0.01212 -0.00116 0.00058" quat="-0.0266408 0.732558 -0.0189273 0.67992" mass="0.01824" diaginertia="2.00683e-06 1.9229e-06 5.68878e-07" />
+                        <joint name="right_index_PIP" class="PIP_joint" pos="0 0 0" axis="0 0 1" range="0 1.7453" />
+                        <geom name="right_index_MP_visual" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_MP_visual" />
+                        <geom name="collision_hand_right_index_MP_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="right_MP" />
+                        <site name="right_index_joint2" pos="0 0 0" />
+                        <body name="right_index_DP" pos="0.0315 0 0">
+                          <inertial pos="0.0124885 -0.00257289 -0.000107611" quat="-0.0492916 0.716628 -0.0583643 0.693259" mass="0.004651" diaginertia="3.15336e-07 3.09757e-07 1.34861e-07" />
+                          <joint name="right_index_DIP" class="DIP_joint" pos="0 0 0" axis="0 0 1" range="0 1.3963" />
+                          <geom name="right_index_DP_visual" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_DP_visual" />
+                          <geom name="collision_hand_right_index_DP_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="right_DP" />
+                          <geom name="right_index_elastomer_visual" quat="0.499998 0.5 -0.5 0.500002" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.2 1 0.2 1" mesh="elastomer" />
+                          <geom name="collision_hand_right_index_0" class="elastomer_geom" quat="0.499998 0.5 -0.5 0.500002" type="mesh" group="3" rgba="0.2 1 0.2 1" mesh="elastomer" />
+                          <site name="right_index_tip" pos="0.026009 9.55364e-08 9.55364e-08" quat="0.5 0.499998 0.500002 0.5" />
+                          <site name="track_hand_right_index_tip" pos="0.026009 9.55364e-08 9.55364e-08" quat="0.5 0.499998 0.500002 0.5" />
+                          <site name="trace_hand_right_index_tip" pos="0.026009 9.55364e-08 9.55364e-08" quat="0.5 0.499998 0.500002 0.5" />
+                          <site name="right_index_joint3" pos="0 0 0" />
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                  <body name="right_middle_MCP_VL" pos="0 0.01 0.0989" quat="0.499998 -0.500002 -0.5 -0.5">
+                    <inertial pos="-0.0092 0.0013 0" quat="0.519686 0.479506 -0.519686 0.479506" mass="0.00221" diaginertia="2.23e-07 1.77435e-07 1.09965e-07" />
+                    <joint name="right_middle_MCP_FE" class="MCP_joint" pos="0 0 0" axis="0 0 1" range="-0.174533 1.5708" />
+                    <geom name="right_middle_MCP_VL_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_MCP_VL_visual" />
+                    <geom name="collision_hand_right_middle_MCP_VL_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="MCP_VL" />
+                    <body name="right_middle_PP" quat="0.707105 -0.707108 0 0">
+                      <inertial pos="0.027 0.00055 0.00068" quat="0.512565 0.504813 0.502719 0.479286" mass="0.04741" diaginertia="1.14061e-05 1.10467e-05 2.15425e-06" />
+                      <joint name="right_middle_MCP_AA" class="MCP_joint" pos="0 0 0" axis="0 0 1" range="-0.3491 0.3491" />
+                      <geom name="right_middle_PP_visual" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_PP_visual" />
+                      <geom name="collision_hand_right_middle_PP_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="right_PP" />
+                      <body name="right_middle_MP" pos="0.047 0 0" quat="0.707105 0.707108 0 0">
+                        <inertial pos="0.01212 -0.00116 0.00058" quat="-0.0266408 0.732558 -0.0189273 0.67992" mass="0.01824" diaginertia="2.00683e-06 1.9229e-06 5.68878e-07" />
+                        <joint name="right_middle_PIP" class="PIP_joint" pos="0 0 0" axis="0 0 1" range="0 1.7453" />
+                        <geom name="right_middle_MP_visual" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_MP_visual" />
+                        <geom name="collision_hand_right_middle_MP_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="right_MP" />
+                        <site name="right_middle_joint2" pos="0 0 0" />
+                        <body name="right_middle_DP" pos="0.0315 0 0">
+                          <inertial pos="0.0124885 -0.00257289 -0.000107611" quat="-0.0492916 0.716628 -0.0583643 0.693259" mass="0.004651" diaginertia="3.15336e-07 3.09757e-07 1.34861e-07" />
+                          <joint name="right_middle_DIP" class="DIP_joint" pos="0 0 0" axis="0 0 1" range="0 1.3963" />
+                          <geom name="right_middle_DP_visual" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_DP_visual" />
+                          <geom name="collision_hand_right_middle_DP_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="right_DP" />
+                          <geom name="right_middle_elastomer_visual" quat="0.5 0.5 -0.5 0.5" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.2 1 0.2 1" mesh="elastomer" />
+                          <geom name="collision_hand_right_middle_0" class="elastomer_geom" quat="0.5 0.5 -0.5 0.5" type="mesh" group="3" rgba="0.2 1 0.2 1" mesh="elastomer" />
+                          <site name="right_middle_tip" pos="0.0260093 0 0" quat="0.5 0.5 0.5 0.5" />
+                          <site name="track_hand_right_middle_tip" pos="0.0260093 0 0" quat="0.5 0.5 0.5 0.5" />
+                          <site name="trace_hand_right_middle_tip" pos="0.0260093 0 0" quat="0.5 0.5 0.5 0.5" />
+                          <site name="right_middle_joint3" pos="0 0 0" />
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                  <body name="right_ring_MCP_VL" pos="0.0015 -0.0103 0.0929" quat="0.499998 -0.500002 -0.5 -0.5">
+                    <inertial pos="-0.0092 0.0013 0" quat="0.519686 0.479506 -0.519686 0.479506" mass="0.00221" diaginertia="2.23e-07 1.77435e-07 1.09965e-07" />
+                    <joint name="right_ring_MCP_FE" class="MCP_joint" pos="0 0 0" axis="0 0 1" range="-0.174533 1.5708" />
+                    <geom name="right_ring_MCP_VL_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_MCP_VL_visual" />
+                    <geom name="collision_hand_right_ring_MCP_VL_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="MCP_VL" />
+                    <body name="right_ring_PP" quat="0.707105 -0.707108 0 0">
+                      <inertial pos="0.027 0.00055 0.00068" quat="0.512565 0.504813 0.502719 0.479286" mass="0.04741" diaginertia="1.14061e-05 1.10467e-05 2.15425e-06" />
+                      <joint name="right_ring_MCP_AA" class="MCP_joint" pos="0 0 0" axis="0 0 1" range="-0.3491 0.3491" />
+                      <geom name="right_ring_PP_visual" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_PP_visual" />
+                      <geom name="collision_hand_right_ring_PP_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="right_PP" />
+                      <body name="right_ring_MP" pos="0.047 0 0" quat="0.707105 0.707108 0 0">
+                        <inertial pos="0.01212 -0.00116 0.00058" quat="-0.0266408 0.732558 -0.0189273 0.67992" mass="0.01824" diaginertia="2.00683e-06 1.9229e-06 5.68878e-07" />
+                        <joint name="right_ring_PIP" class="PIP_joint" pos="0 0 0" axis="0 0 1" range="0 1.7453" />
+                        <geom name="right_ring_MP_visual" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_MP_visual" />
+                        <geom name="collision_hand_right_ring_MP_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="right_MP" />
+                        <site name="right_ring_joint2" pos="0 0 0" />
+                        <body name="right_ring_DP" pos="0.0315 0 0">
+                          <inertial pos="0.0124885 -0.00257289 -0.000107611" quat="-0.0492916 0.716628 -0.0583643 0.693259" mass="0.004651" diaginertia="3.15336e-07 3.09757e-07 1.34861e-07" />
+                          <joint name="right_ring_DIP" class="DIP_joint" pos="0 0 0" axis="0 0 1" range="0 1.3963" />
+                          <geom name="right_ring_DP_visual" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_DP_visual" />
+                          <geom name="collision_hand_right_ring_DP_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="right_DP" />
+                          <geom name="right_ring_elastomer_visual" quat="0.499998 0.5 -0.5 0.500002" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.2 1 0.2 1" mesh="elastomer" />
+                          <geom name="collision_hand_right_ring_0" class="elastomer_geom" quat="0.499998 0.5 -0.5 0.500002" type="mesh" group="3" rgba="0.2 1 0.2 1" mesh="elastomer" />
+                          <site name="right_ring_tip" pos="0.0260093 9.55373e-08 9.55373e-08" quat="0.5 0.499998 0.5 0.500002" />
+                          <site name="track_hand_right_ring_tip" pos="0.0260093 9.55373e-08 9.55373e-08" quat="0.5 0.499998 0.5 0.500002" />
+                          <site name="trace_hand_right_ring_tip" pos="0.0260093 9.55373e-08 9.55373e-08" quat="0.5 0.499998 0.5 0.500002" />
+                          <site name="right_ring_joint3" pos="0 0 0" />
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                  <body name="right_pinky_MC" pos="0.01136 -0.0263 0.0869" quat="-3.67321e-06 0 0 1">
+                    <inertial pos="0.0107985 0.00598801 -0.0335125" quat="0.706956 -0.000832392 -0.0268047 0.706749" mass="0.12541" diaginertia="4.47765e-05 3.72569e-05 1.69876e-05" />
+                    <joint name="right_pinky_CMC" class="PCMC_joint" pos="0 0 0" axis="0 0 1" range="0 0.2618" />
+                    <geom name="right_pinky_MC_visual" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_pinky_MC_visual" />
+                    <geom name="collision_hand_right_pinky_MC_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="right_pinky_MC" />
+                    <body name="right_pinky_MCP_VL" pos="0.00836 0.0048 0" quat="0.499998 0.5 -0.5 0.500002">
+                      <inertial pos="-0.0092 0.0013 0" quat="0.519686 0.479506 -0.519686 0.479506" mass="0.00221" diaginertia="2.23e-07 1.77435e-07 1.09965e-07" />
+                      <joint name="right_pinky_MCP_FE" class="MCP_joint" pos="0 0 0" axis="0 0 1" range="-0.174533 1.5708" />
+                      <geom name="right_pinky_MCP_VL_visual_0" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_MCP_VL_visual" />
+                      <geom name="collision_hand_right_pinky_MCP_VL_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="MCP_VL" />
+                      <body name="right_pinky_PP" quat="0.707105 -0.707108 0 0">
+                        <inertial pos="0.027 0.00055 0.00068" quat="0.512565 0.504813 0.502719 0.479286" mass="0.04741" diaginertia="1.14061e-05 1.10467e-05 2.15425e-06" />
+                        <joint name="right_pinky_MCP_AA" class="MCP_joint" pos="0 0 0" axis="0 0 1" range="-0.3491 0.3491" />
+                        <geom name="right_pinky_PP_visual" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_PP_visual" />
+                        <geom name="collision_hand_right_pinky_PP_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="right_PP" />
+                        <body name="right_pinky_MP" pos="0.047 0 0" quat="0.707105 0.707108 0 0">
+                          <inertial pos="0.01212 -0.00116 0.00058" quat="-0.0266408 0.732558 -0.0189273 0.67992" mass="0.01824" diaginertia="2.00683e-06 1.9229e-06 5.68878e-07" />
+                          <joint name="right_pinky_PIP" class="PIP_joint" pos="0 0 0" axis="0 0 1" range="0 1.7453" />
+                          <geom name="right_pinky_MP_visual" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_MP_visual" />
+                          <geom name="collision_hand_right_pinky_MP_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="right_MP" />
+                          <site name="right_pinky_joint2" pos="0 0 0" />
+                          <body name="right_pinky_DP" pos="0.0315 0 0">
+                            <inertial pos="0.0124885 -0.00257289 -0.000107611" quat="-0.0492916 0.716628 -0.0583643 0.693259" mass="0.004651" diaginertia="3.15336e-07 3.09757e-07 1.34861e-07" />
+                            <joint name="right_pinky_DIP" class="DIP_joint" pos="0 0 0" axis="0 0 1" range="0 1.3963" />
+                            <geom name="right_pinky_DP_visual" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.79216 0.81961 0.93333 1" mesh="right_DP_visual" />
+                            <geom name="collision_hand_right_pinky_DP_b" type="mesh" group="3" rgba="0.79216 0.81961 0.93333 1" mesh="right_DP" />
+                            <geom name="right_pinky_elastomer_visual" quat="0.499998 0.5 -0.5 0.500002" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.1 1 0.2 1" mesh="elastomer" />
+                            <geom name="collision_hand_right_pinky_0" class="elastomer_geom" quat="0.499998 0.5 -0.5 0.500002" type="mesh" group="3" rgba="0.1 1 0.2 1" mesh="elastomer" />
+                            <site name="right_pinky_tip" pos="0.026009 9.55364e-08 9.55364e-08" quat="0.5 0.499998 0.500002 0.5" />
+                            <site name="track_hand_right_pinky_tip" pos="0.026009 9.55364e-08 9.55364e-08" quat="0.5 0.499998 0.500002 0.5" />
+                            <site name="trace_hand_right_pinky_tip" pos="0.026009 9.55364e-08 9.55364e-08" quat="0.5 0.499998 0.500002 0.5" />
+                            <site name="right_pinky_joint3" pos="0 0 0" />
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="right_object">
+      <inertial mass="0.041" pos="3.3683129880972124e-08 -6.3865031920251575e-12 -4.3109728846266885e-06" quat="0.70710678118654802 0 0 0.70710678118654802" diaginertia="0.00025858463204126271 0.0002585846215381235 1.266269606805949e-06" />
+      <joint name="right_object_joint" type="free" armature="0.0001" frictionloss="0.0001" />
+      <geom name="right_object_0" type="mesh" contype="0" conaffinity="0" group="3" rgba="0 1 0 1" mesh="right_0" />
+      <geom name="right_object_1" type="mesh" contype="0" conaffinity="0" group="3" rgba="0 1 0 1" mesh="right_1" />
+      <geom name="right_object_2" type="mesh" contype="0" conaffinity="0" group="3" rgba="0 1 0 1" mesh="right_2" />
+      <geom name="right_object_visual" type="mesh" contype="0" conaffinity="0" density="0" rgba="1 1 1 1" mesh="right_visual" />
+      <site name="right_object" pos="0 0 0" size="0.01 0.02 0.03" type="box" />
+      <site name="trace_right_object" pos="0 0 0" size="0.01" group="4" rgba="0 1 0 1" />
+      <site name="track_object_right_thumb_tip" pos="-0.000435924 0.00608321 0.00897662" size="0.01" group="4" rgba="0 1 0 1" />
+      <site name="track_object_right_index_tip" pos="-0.00156776 -0.00589448 0.00561579" size="0.01" group="4" rgba="0 1 0 1" />
+      <site name="track_object_right_middle_tip" pos="-0.00128514 -0.00596309 -0.00722585" size="0.01" group="4" rgba="0 1 0 1" />
+      <site name="track_object_right_ring_tip" pos="-0.00527475 -0.00358872 -0.0257236" size="0.01" group="4" rgba="0 1 0 1" />
+      <site name="track_object_right_pinky_tip" pos="-0.00656927 -0.00086235 -0.0425442" size="0.01" group="4" rgba="0 1 0 1" />
+    </body>
+  </worldbody>
+  <contact>
+    <pair geom1="floor" geom2="collision_hand_right_hand_C_MC_b" name="collision_hand_right_hand_C_MC_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_thumb_MC_b" name="collision_hand_right_thumb_MC_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_thumb_PP_b" name="collision_hand_right_thumb_PP_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_thumb_DP_b" name="collision_hand_right_thumb_DP_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_thumb_0" name="collision_hand_right_thumb_0_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_index_MCP_VL_b" name="collision_hand_right_index_MCP_VL_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_index_PP_b" name="collision_hand_right_index_PP_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_index_MP_b" name="collision_hand_right_index_MP_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_index_DP_b" name="collision_hand_right_index_DP_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_index_0" name="collision_hand_right_index_0_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_middle_MCP_VL_b" name="collision_hand_right_middle_MCP_VL_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_middle_PP_b" name="collision_hand_right_middle_PP_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_middle_MP_b" name="collision_hand_right_middle_MP_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_middle_DP_b" name="collision_hand_right_middle_DP_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_middle_0" name="collision_hand_right_middle_0_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_ring_MCP_VL_b" name="collision_hand_right_ring_MCP_VL_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_ring_PP_b" name="collision_hand_right_ring_PP_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_ring_MP_b" name="collision_hand_right_ring_MP_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_ring_DP_b" name="collision_hand_right_ring_DP_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_ring_0" name="collision_hand_right_ring_0_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_pinky_MC_b" name="collision_hand_right_pinky_MC_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_pinky_MCP_VL_b" name="collision_hand_right_pinky_MCP_VL_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_pinky_PP_b" name="collision_hand_right_pinky_PP_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_pinky_MP_b" name="collision_hand_right_pinky_MP_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_pinky_DP_b" name="collision_hand_right_pinky_DP_b_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="collision_hand_right_pinky_0" name="collision_hand_right_pinky_0_floor" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="right_object_0" name="floor_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="right_object_1" name="floor_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="floor" geom2="right_object_2" name="floor_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_hand_C_MC_b" geom2="right_object_0" name="collision_hand_right_hand_C_MC_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_hand_C_MC_b" geom2="right_object_1" name="collision_hand_right_hand_C_MC_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_hand_C_MC_b" geom2="right_object_2" name="collision_hand_right_hand_C_MC_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_MC_b" geom2="right_object_0" name="collision_hand_right_thumb_MC_b_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_MC_b" geom2="right_object_1" name="collision_hand_right_thumb_MC_b_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_MC_b" geom2="right_object_2" name="collision_hand_right_thumb_MC_b_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_PP_b" geom2="right_object_0" name="collision_hand_right_thumb_PP_b_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_PP_b" geom2="right_object_1" name="collision_hand_right_thumb_PP_b_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_PP_b" geom2="right_object_2" name="collision_hand_right_thumb_PP_b_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_0" geom2="collision_hand_right_index_0" name="collision_hand_right_thumb_0_collision_hand_right_index_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_0" geom2="collision_hand_right_middle_0" name="collision_hand_right_thumb_0_collision_hand_right_middle_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_0" geom2="collision_hand_right_ring_0" name="collision_hand_right_thumb_0_collision_hand_right_ring_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_0" geom2="collision_hand_right_pinky_0" name="collision_hand_right_thumb_0_collision_hand_right_pinky_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_DP_b" geom2="right_object_0" name="collision_hand_right_thumb_DP_b_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_0" geom2="right_object_0" name="collision_hand_right_thumb_0_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_DP_b" geom2="right_object_1" name="collision_hand_right_thumb_DP_b_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_0" geom2="right_object_1" name="collision_hand_right_thumb_0_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_DP_b" geom2="right_object_2" name="collision_hand_right_thumb_DP_b_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_thumb_0" geom2="right_object_2" name="collision_hand_right_thumb_0_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_MCP_VL_b" geom2="right_object_0" name="collision_hand_right_index_MCP_VL_b_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_MCP_VL_b" geom2="right_object_1" name="collision_hand_right_index_MCP_VL_b_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_MCP_VL_b" geom2="right_object_2" name="collision_hand_right_index_MCP_VL_b_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_PP_b" geom2="right_object_0" name="collision_hand_right_index_PP_b_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_PP_b" geom2="right_object_1" name="collision_hand_right_index_PP_b_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_PP_b" geom2="right_object_2" name="collision_hand_right_index_PP_b_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_MP_b" geom2="right_object_0" name="collision_hand_right_index_MP_b_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_MP_b" geom2="right_object_1" name="collision_hand_right_index_MP_b_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_MP_b" geom2="right_object_2" name="collision_hand_right_index_MP_b_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_0" geom2="collision_hand_right_middle_0" name="collision_hand_right_index_0_collision_hand_right_middle_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_0" geom2="collision_hand_right_ring_0" name="collision_hand_right_index_0_collision_hand_right_ring_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_0" geom2="collision_hand_right_pinky_0" name="collision_hand_right_index_0_collision_hand_right_pinky_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_DP_b" geom2="right_object_0" name="collision_hand_right_index_DP_b_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_0" geom2="right_object_0" name="collision_hand_right_index_0_right_object_0" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_DP_b" geom2="right_object_1" name="collision_hand_right_index_DP_b_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_0" geom2="right_object_1" name="collision_hand_right_index_0_right_object_1" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_DP_b" geom2="right_object_2" name="collision_hand_right_index_DP_b_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_index_0" geom2="right_object_2" name="collision_hand_right_index_0_right_object_2" condim="4" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_MCP_VL_b" geom2="right_object_0" name="collision_hand_right_middle_MCP_VL_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_MCP_VL_b" geom2="right_object_1" name="collision_hand_right_middle_MCP_VL_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_MCP_VL_b" geom2="right_object_2" name="collision_hand_right_middle_MCP_VL_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_PP_b" geom2="right_object_0" name="collision_hand_right_middle_PP_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_PP_b" geom2="right_object_1" name="collision_hand_right_middle_PP_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_PP_b" geom2="right_object_2" name="collision_hand_right_middle_PP_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_MP_b" geom2="right_object_0" name="collision_hand_right_middle_MP_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_MP_b" geom2="right_object_1" name="collision_hand_right_middle_MP_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_MP_b" geom2="right_object_2" name="collision_hand_right_middle_MP_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_0" geom2="collision_hand_right_ring_0" name="collision_hand_right_middle_0_collision_hand_right_ring_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_0" geom2="collision_hand_right_pinky_0" name="collision_hand_right_middle_0_collision_hand_right_pinky_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_DP_b" geom2="right_object_0" name="collision_hand_right_middle_DP_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_0" geom2="right_object_0" name="collision_hand_right_middle_0_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_DP_b" geom2="right_object_1" name="collision_hand_right_middle_DP_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_0" geom2="right_object_1" name="collision_hand_right_middle_0_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_DP_b" geom2="right_object_2" name="collision_hand_right_middle_DP_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_middle_0" geom2="right_object_2" name="collision_hand_right_middle_0_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_MCP_VL_b" geom2="right_object_0" name="collision_hand_right_ring_MCP_VL_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_MCP_VL_b" geom2="right_object_1" name="collision_hand_right_ring_MCP_VL_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_MCP_VL_b" geom2="right_object_2" name="collision_hand_right_ring_MCP_VL_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_PP_b" geom2="right_object_0" name="collision_hand_right_ring_PP_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_PP_b" geom2="right_object_1" name="collision_hand_right_ring_PP_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_PP_b" geom2="right_object_2" name="collision_hand_right_ring_PP_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_MP_b" geom2="right_object_0" name="collision_hand_right_ring_MP_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_MP_b" geom2="right_object_1" name="collision_hand_right_ring_MP_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_MP_b" geom2="right_object_2" name="collision_hand_right_ring_MP_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_0" geom2="collision_hand_right_pinky_0" name="collision_hand_right_ring_0_collision_hand_right_pinky_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_DP_b" geom2="right_object_0" name="collision_hand_right_ring_DP_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_0" geom2="right_object_0" name="collision_hand_right_ring_0_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_DP_b" geom2="right_object_1" name="collision_hand_right_ring_DP_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_0" geom2="right_object_1" name="collision_hand_right_ring_0_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_DP_b" geom2="right_object_2" name="collision_hand_right_ring_DP_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_ring_0" geom2="right_object_2" name="collision_hand_right_ring_0_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_MC_b" geom2="right_object_0" name="collision_hand_right_pinky_MC_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_MC_b" geom2="right_object_1" name="collision_hand_right_pinky_MC_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_MC_b" geom2="right_object_2" name="collision_hand_right_pinky_MC_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_MCP_VL_b" geom2="right_object_0" name="collision_hand_right_pinky_MCP_VL_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_MCP_VL_b" geom2="right_object_1" name="collision_hand_right_pinky_MCP_VL_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_MCP_VL_b" geom2="right_object_2" name="collision_hand_right_pinky_MCP_VL_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_PP_b" geom2="right_object_0" name="collision_hand_right_pinky_PP_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_PP_b" geom2="right_object_1" name="collision_hand_right_pinky_PP_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_PP_b" geom2="right_object_2" name="collision_hand_right_pinky_PP_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_MP_b" geom2="right_object_0" name="collision_hand_right_pinky_MP_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_MP_b" geom2="right_object_1" name="collision_hand_right_pinky_MP_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_MP_b" geom2="right_object_2" name="collision_hand_right_pinky_MP_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_DP_b" geom2="right_object_0" name="collision_hand_right_pinky_DP_b_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_0" geom2="right_object_0" name="collision_hand_right_pinky_0_right_object_0" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_DP_b" geom2="right_object_1" name="collision_hand_right_pinky_DP_b_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_0" geom2="right_object_1" name="collision_hand_right_pinky_0_right_object_1" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_DP_b" geom2="right_object_2" name="collision_hand_right_pinky_DP_b_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <pair geom1="collision_hand_right_pinky_0" geom2="right_object_2" name="collision_hand_right_pinky_0_right_object_2" friction="1 1 0.1 0 0" solref="0.01 1.0" solimp="0.95 0.99 0.001 0.5 2.0" />
+    <exclude body1="right_hand_C_MC" body2="right_hand_C_MC" />
+    <exclude body1="right_hand_C_MC" body2="right_thumb_CMC_VL" />
+    <exclude body1="right_hand_C_MC" body2="right_thumb_MC" />
+    <exclude body1="right_hand_C_MC" body2="right_index_MCP_VL" />
+    <exclude body1="right_hand_C_MC" body2="right_index_PP" />
+    <exclude body1="right_hand_C_MC" body2="right_middle_MCP_VL" />
+    <exclude body1="right_hand_C_MC" body2="right_middle_PP" />
+    <exclude body1="right_hand_C_MC" body2="right_ring_MCP_VL" />
+    <exclude body1="right_hand_C_MC" body2="right_ring_PP" />
+    <exclude body1="right_hand_C_MC" body2="right_pinky_MC" />
+    <exclude body1="right_thumb_MC" body2="right_thumb_MCP_VL" />
+    <exclude body1="right_thumb_MC" body2="right_thumb_PP" />
+    <exclude body1="right_thumb_MCP_VL" body2="right_thumb_PP" />
+    <exclude body1="right_thumb_PP" body2="right_thumb_DP" />
+    <exclude body1="right_index_MCP_VL" body2="right_index_PP" />
+    <exclude body1="right_index_PP" body2="right_index_MP" />
+    <exclude body1="right_index_MP" body2="right_index_DP" />
+    <exclude body1="right_middle_MCP_VL" body2="right_middle_PP" />
+    <exclude body1="right_middle_PP" body2="right_middle_MP" />
+    <exclude body1="right_middle_MP" body2="right_middle_DP" />
+    <exclude body1="right_ring_MCP_VL" body2="right_ring_PP" />
+    <exclude body1="right_ring_PP" body2="right_ring_MP" />
+    <exclude body1="right_ring_MP" body2="right_ring_DP" />
+    <exclude body1="right_pinky_MC" body2="right_pinky_MCP_VL" />
+    <exclude body1="right_pinky_MC" body2="right_pinky_PP" />
+    <exclude body1="right_pinky_MCP_VL" body2="right_pinky_PP" />
+    <exclude body1="right_pinky_PP" body2="right_pinky_MP" />
+    <exclude body1="right_pinky_MP" body2="right_pinky_DP" />
+  </contact>
+  <actuator>
+    <general name="right_base_tx" class="floating" joint="right_base_tx" ctrlrange="-5 5" forcelimited="true" forcerange="-200 200" />
+    <general name="right_base_ty" class="floating" joint="right_base_ty" ctrlrange="-5 5" forcelimited="true" forcerange="-200 200" />
+    <general name="right_base_tz" class="floating" joint="right_base_tz" ctrlrange="-5 5" forcelimited="true" forcerange="-200 200" />
+    <general name="right_base_rx" class="floating" joint="right_base_rx" ctrlrange="-6.28318 6.28318" forcelimited="true" forcerange="-20 20" />
+    <general name="right_base_ry" class="floating" joint="right_base_ry" ctrlrange="-6.28318 6.28318" forcelimited="true" forcerange="-20 20" />
+    <general name="right_base_rz" class="floating" joint="right_base_rz" ctrlrange="-6.28318 6.28318" forcelimited="true" forcerange="-20 20" />
+    <general name="right_thumb_CMC_FE_ctrl" joint="right_thumb_CMC_FE" ctrlrange="-0.1745 1.9199" biastype="affine" gainprm="6.95" biasprm="0 -6.95 0.9" />
+    <general name="right_thumb_CMC_AA_ctrl" joint="right_thumb_CMC_AA" ctrlrange="-0.3491 0.3491" biastype="affine" gainprm="13.2" biasprm="0 -13.2 0.9" />
+    <general name="right_thumb_MCP_FE_ctrl" joint="right_thumb_MCP_FE" ctrlrange="-0.5236 1.3963" biastype="affine" gainprm="4.76" biasprm="0 -4.76 0.9" />
+    <general name="right_thumb_MCP_AA_ctrl" joint="right_thumb_MCP_AA" ctrlrange="-0.3491 0.3491" biastype="affine" gainprm="6.62" biasprm="0 -6.62 0.9" />
+    <general name="right_thumb_IP_ctrl" joint="right_thumb_IP" ctrlrange="0 1.7453" biastype="affine" gainprm="0.9" biasprm="0 -0.9 0.9" />
+    <general name="right_index_MCP_FE_ctrl" joint="right_index_MCP_FE" ctrlrange="-0.174533 1.5708" biastype="affine" gainprm="4.76" biasprm="0 -4.76 0.9" />
+    <general name="right_index_MCP_AA_ctrl" joint="right_index_MCP_AA" ctrlrange="-0.3491 0.3491" biastype="affine" gainprm="6.62" biasprm="0 -6.62 0.9" />
+    <general name="right_index_PIP_ctrl" joint="right_index_PIP" ctrlrange="0 1.7453" biastype="affine" gainprm="0.9" biasprm="0 -0.9 0.9" />
+    <general name="right_index_DIP_ctrl" joint="right_index_DIP" ctrlrange="0 1.3963" biastype="affine" gainprm="0.9" biasprm="0 -0.9 0.9" />
+    <general name="right_middle_MCP_FE_ctrl" joint="right_middle_MCP_FE" ctrlrange="-0.174533 1.5708" biastype="affine" gainprm="4.76" biasprm="0 -4.76 0.9" />
+    <general name="right_middle_MCP_AA_ctrl" joint="right_middle_MCP_AA" ctrlrange="-0.3491 0.3491" biastype="affine" gainprm="6.62" biasprm="0 -6.62 0.9" />
+    <general name="right_middle_PIP_ctrl" joint="right_middle_PIP" ctrlrange="0 1.7453" biastype="affine" gainprm="0.9" biasprm="0 -0.9 0.9" />
+    <general name="right_middle_DIP_ctrl" joint="right_middle_DIP" ctrlrange="0 1.3963" biastype="affine" gainprm="0.9" biasprm="0 -0.9 0.9" />
+    <general name="right_ring_MCP_FE_ctrl" joint="right_ring_MCP_FE" ctrlrange="-0.174533 1.5708" biastype="affine" gainprm="4.76" biasprm="0 -4.76 0.9" />
+    <general name="right_ring_MCP_AA_ctrl" joint="right_ring_MCP_AA" ctrlrange="-0.3491 0.3491" biastype="affine" gainprm="6.62" biasprm="0 -6.62 0.9" />
+    <general name="right_ring_PIP_ctrl" joint="right_ring_PIP" ctrlrange="0 1.7453" biastype="affine" gainprm="0.9" biasprm="0 -0.9 0.9" />
+    <general name="right_ring_DIP_ctrl" joint="right_ring_DIP" ctrlrange="0 1.3963" biastype="affine" gainprm="0.9" biasprm="0 -0.9 0.9" />
+    <general name="right_pinky_CMC_ctrl" joint="right_pinky_CMC" ctrlrange="0 0.2618" biastype="affine" gainprm="1.38" biasprm="0 -1.38 0.9" />
+    <general name="right_pinky_MCP_FE_ctrl" joint="right_pinky_MCP_FE" ctrlrange="-0.174533 1.5708" biastype="affine" gainprm="4.76" biasprm="0 -4.76 0.9" />
+    <general name="right_pinky_MCP_AA_ctrl" joint="right_pinky_MCP_AA" ctrlrange="-0.3491 0.3491" biastype="affine" gainprm="6.62" biasprm="0 -6.62 0.9" />
+    <general name="right_pinky_PIP_ctrl" joint="right_pinky_PIP" ctrlrange="0 1.7453" biastype="affine" gainprm="0.9" biasprm="0 -0.9 0.9" />
+    <general name="right_pinky_DIP_ctrl" joint="right_pinky_DIP" ctrlrange="0 1.3963" biastype="affine" gainprm="0.9" biasprm="0 -0.9 0.9" />
+  </actuator>
+</mujoco>

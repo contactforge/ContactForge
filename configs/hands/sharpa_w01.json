@@ -1,0 +1,397 @@
+{
+  "name": "sharpa_w01",
+  "robot_xml": "assets/robots/sharpa_w01/right.xml",
+  "canonical_data": "data/canonical/sharpa_w01",
+  "wrist_body": "right_hand_C_MC",
+  "object_body": "right_object",
+  "object_joint": "right_object_joint",
+  "wrist_joints": ["right_base_tx", "right_base_ty", "right_base_tz", "right_base_rx", "right_base_ry", "right_base_rz"],
+  "wrist_euler": "XYZ",
+  "wrist_angle_signs": [1, 1, 1],
+  "fingers": {
+    "thumb": {
+      "joints": [
+        "right_thumb_CMC_FE",
+        "right_thumb_CMC_AA",
+        "right_thumb_MCP_FE",
+        "right_thumb_MCP_AA",
+        "right_thumb_IP"
+      ],
+      "points": [{"site": "right_thumb_joint2"}, {"site": "right_thumb_joint3"}, {"site": "right_thumb_tip"}],
+      "surface_bones": ["right_thumb_MC", "right_thumb_PP", "right_thumb_DP"],
+      "surface_bodies": {
+        "right_thumb_MC": 0,
+        "right_thumb_PP": 1,
+        "right_thumb_DP": 2,
+        "right_thumb_CMC_VL": 0,
+        "right_thumb_MCP_VL": 1
+      },
+      "tip_site": "right_thumb_tip"
+    },
+    "index": {
+      "joints": ["right_index_MCP_FE", "right_index_MCP_AA", "right_index_PIP", "right_index_DIP"],
+      "points": [{"site": "right_index_joint2"}, {"site": "right_index_joint3"}, {"site": "right_index_tip"}],
+      "surface_bones": ["right_index_PP", "right_index_MP", "right_index_DP"],
+      "surface_bodies": {
+        "right_index_PP": 0,
+        "right_index_MP": 1,
+        "right_index_DP": 2,
+        "right_index_MCP_VL": 0
+      },
+      "tip_site": "right_index_tip"
+    },
+    "middle": {
+      "joints": ["right_middle_MCP_FE", "right_middle_MCP_AA", "right_middle_PIP", "right_middle_DIP"],
+      "points": [{"site": "right_middle_joint2"}, {"site": "right_middle_joint3"}, {"site": "right_middle_tip"}],
+      "surface_bones": ["right_middle_PP", "right_middle_MP", "right_middle_DP"],
+      "surface_bodies": {
+        "right_middle_PP": 0,
+        "right_middle_MP": 1,
+        "right_middle_DP": 2,
+        "right_middle_MCP_VL": 0
+      },
+      "tip_site": "right_middle_tip"
+    },
+    "ring": {
+      "joints": ["right_ring_MCP_FE", "right_ring_MCP_AA", "right_ring_PIP", "right_ring_DIP"],
+      "points": [{"site": "right_ring_joint2"}, {"site": "right_ring_joint3"}, {"site": "right_ring_tip"}],
+      "surface_bones": ["right_ring_PP", "right_ring_MP", "right_ring_DP"],
+      "surface_bodies": {
+        "right_ring_PP": 0,
+        "right_ring_MP": 1,
+        "right_ring_DP": 2,
+        "right_ring_MCP_VL": 0
+      },
+      "tip_site": "right_ring_tip"
+    },
+    "pinky": {
+      "joints": ["right_pinky_CMC", "right_pinky_MCP_FE", "right_pinky_MCP_AA", "right_pinky_PIP", "right_pinky_DIP"],
+      "points": [{"site": "right_pinky_joint2"}, {"site": "right_pinky_joint3"}, {"site": "right_pinky_tip"}],
+      "surface_bones": ["right_pinky_PP", "right_pinky_MP", "right_pinky_DP"],
+      "surface_bodies": {
+        "right_pinky_PP": 0,
+        "right_pinky_MP": 1,
+        "right_pinky_DP": 2,
+        "right_pinky_MCP_VL": 0
+      },
+      "tip_site": "right_pinky_tip"
+    }
+  },
+  "wrist_collision_geoms": ["collision_hand_right_hand_C_MC_b"],
+  "hand_collision_prefix": "collision_hand_",
+  "object_collision_prefix": "right_object_",
+  "primitive_assets": null,
+  "contact_bodies": null,
+  "control": {
+    "translation_scale": 0.05,
+    "angular_scale": 0.5,
+    "wrist_force_limit": 200,
+    "wrist_torque_limit": 20
+  },
+  "collision_mode": "mesh",
+  "import": null,
+  "limits": {
+    "source": "sharpa-urdf-usd-xml@0d19cac602f46456b819e4b6a2c09a74982c9a3e",
+    "units": {
+      "velocity": "rad/s",
+      "acceleration": "rad/s^2",
+      "effort": "N m"
+    },
+    "note": "Raw URDF velocity and effort, never pre-scaled. Velocity scale 0.8 applies once in command limits and penalties. Torque scale 0.8 applies once to physical actuator/joint force limits; URDF effort supplies missing model limits. Acceleration limiting is disabled by default.",
+    "joints": {
+      "right_thumb_CMC_FE": {
+        "velocity": 11.84076833,
+        "effort": 3.3
+      },
+      "right_thumb_CMC_AA": {
+        "velocity": 11.84076833,
+        "effort": 3.3
+      },
+      "right_thumb_MCP_FE": {
+        "velocity": 16.07692878,
+        "effort": 1.864
+      },
+      "right_thumb_MCP_AA": {
+        "velocity": 16.07692878,
+        "effort": 1.864
+      },
+      "right_thumb_IP": {
+        "velocity": 11.61831603,
+        "effort": 0.638
+      },
+      "right_index_MCP_FE": {
+        "velocity": 16.07692878,
+        "effort": 1.864
+      },
+      "right_index_MCP_AA": {
+        "velocity": 16.07692878,
+        "effort": 1.864
+      },
+      "right_index_PIP": {
+        "velocity": 11.61831603,
+        "effort": 0.638
+      },
+      "right_index_DIP": {
+        "velocity": 14.66594768,
+        "effort": 0.189369
+      },
+      "right_middle_MCP_FE": {
+        "velocity": 16.07692878,
+        "effort": 1.864
+      },
+      "right_middle_MCP_AA": {
+        "velocity": 16.07692878,
+        "effort": 1.864
+      },
+      "right_middle_PIP": {
+        "velocity": 11.61831603,
+        "effort": 0.638
+      },
+      "right_middle_DIP": {
+        "velocity": 14.66594768,
+        "effort": 0.189369
+      },
+      "right_ring_MCP_FE": {
+        "velocity": 16.07692878,
+        "effort": 1.864
+      },
+      "right_ring_MCP_AA": {
+        "velocity": 16.07692878,
+        "effort": 1.864
+      },
+      "right_ring_PIP": {
+        "velocity": 11.61831603,
+        "effort": 0.638
+      },
+      "right_ring_DIP": {
+        "velocity": 14.66594768,
+        "effort": 0.189369
+      },
+      "right_pinky_CMC": {
+        "velocity": 35.07416159,
+        "effort": 0.5285
+      },
+      "right_pinky_MCP_FE": {
+        "velocity": 16.07692878,
+        "effort": 1.864
+      },
+      "right_pinky_MCP_AA": {
+        "velocity": 16.07692878,
+        "effort": 1.864
+      },
+      "right_pinky_PIP": {
+        "velocity": 11.61831603,
+        "effort": 0.638
+      },
+      "right_pinky_DIP": {
+        "velocity": 14.66594768,
+        "effort": 0.189369
+      }
+    },
+    "effort_source": "assets/robots/sharpa_w01/upstream/right_sharpa_wave.urdf"
+  },
+  "ik": {
+    "palm_site": "right_palm",
+    "wrist_chain": "xyz_xyz",
+    "human_palm_from_robot_palm": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]],
+    "fingers": {
+      "thumb": {
+        "human_points": ["thumb_1", "thumb_2", "thumb_3", "thumb_tip"],
+        "points": [
+          {"kind": "body", "name": "right_thumb_MC"},
+          {"kind": "site", "name": "right_thumb_joint2"},
+          {"kind": "site", "name": "right_thumb_joint3"}
+        ],
+        "contact_regions": [
+          {
+            "human_region": "thumb_1",
+            "geoms": ["collision_hand_right_thumb_MC_b"]
+          },
+          {
+            "human_region": "thumb_2",
+            "geoms": ["collision_hand_right_thumb_PP_b"]
+          },
+          {
+            "human_region": "thumb_3",
+            "geoms": ["collision_hand_right_thumb_DP_b", "collision_hand_right_thumb_0"]
+          }
+        ]
+      },
+      "index": {
+        "human_points": ["index_1", "index_2", "index_3", "index_tip"],
+        "points": [
+          {"kind": "body", "name": "right_index_PP"},
+          {"kind": "site", "name": "right_index_joint2"},
+          {"kind": "site", "name": "right_index_joint3"}
+        ],
+        "contact_regions": [
+          {
+            "human_region": "index_1",
+            "geoms": ["collision_hand_right_index_MCP_VL_b", "collision_hand_right_index_PP_b"]
+          },
+          {
+            "human_region": "index_2",
+            "geoms": ["collision_hand_right_index_MP_b"]
+          },
+          {
+            "human_region": "index_3",
+            "geoms": ["collision_hand_right_index_DP_b", "collision_hand_right_index_0"]
+          }
+        ]
+      },
+      "middle": {
+        "human_points": ["middle_1", "middle_2", "middle_3", "middle_tip"],
+        "points": [
+          {"kind": "body", "name": "right_middle_PP"},
+          {"kind": "site", "name": "right_middle_joint2"},
+          {"kind": "site", "name": "right_middle_joint3"}
+        ],
+        "contact_regions": [
+          {
+            "human_region": "middle_1",
+            "geoms": ["collision_hand_right_middle_MCP_VL_b", "collision_hand_right_middle_PP_b"]
+          },
+          {
+            "human_region": "middle_2",
+            "geoms": ["collision_hand_right_middle_MP_b"]
+          },
+          {
+            "human_region": "middle_3",
+            "geoms": ["collision_hand_right_middle_DP_b", "collision_hand_right_middle_0"]
+          }
+        ]
+      },
+      "ring": {
+        "human_points": ["ring_1", "ring_2", "ring_3", "ring_tip"],
+        "points": [
+          {"kind": "body", "name": "right_ring_PP"},
+          {"kind": "site", "name": "right_ring_joint2"},
+          {"kind": "site", "name": "right_ring_joint3"}
+        ],
+        "contact_regions": [
+          {
+            "human_region": "ring_1",
+            "geoms": ["collision_hand_right_ring_MCP_VL_b", "collision_hand_right_ring_PP_b"]
+          },
+          {
+            "human_region": "ring_2",
+            "geoms": ["collision_hand_right_ring_MP_b"]
+          },
+          {
+            "human_region": "ring_3",
+            "geoms": ["collision_hand_right_ring_DP_b", "collision_hand_right_ring_0"]
+          }
+        ]
+      },
+      "pinky": {
+        "human_points": ["pinky_1", "pinky_2", "pinky_3", "pinky_tip"],
+        "points": [
+          {"kind": "body", "name": "right_pinky_PP"},
+          {"kind": "site", "name": "right_pinky_joint2"},
+          {"kind": "site", "name": "right_pinky_joint3"}
+        ],
+        "contact_regions": [
+          {
+            "human_region": "pinky_1",
+            "geoms": ["collision_hand_right_pinky_MCP_VL_b", "collision_hand_right_pinky_PP_b"]
+          },
+          {
+            "human_region": "pinky_2",
+            "geoms": ["collision_hand_right_pinky_MP_b"]
+          },
+          {
+            "human_region": "pinky_3",
+            "geoms": ["collision_hand_right_pinky_DP_b", "collision_hand_right_pinky_0"]
+          }
+        ]
+      }
+    },
+    "retargeting": {
+      "scale_mode": "bone_lengths",
+      "palm_constraint": "prescribed",
+      "optimization_frame": "palm_local"
+    }
+  },
+  "surface_calibration": {
+    "schema": "mhr_joint_surface_v1",
+    "names": [
+      "thumb_1",
+      "thumb_2",
+      "thumb_3",
+      "thumb_null",
+      "index_1",
+      "index_2",
+      "index_3",
+      "index_null",
+      "middle_1",
+      "middle_2",
+      "middle_3",
+      "middle_null",
+      "ring_1",
+      "ring_2",
+      "ring_3",
+      "ring_null",
+      "pinky_1",
+      "pinky_2",
+      "pinky_3",
+      "pinky_null"
+    ],
+    "boundaries": [
+      [0.46473718759589167, 1.5130249119148245, 2.510580223147194],
+      [0.4509956821880411, 1.5092935482794778, 2.542192029357122],
+      [0.49456291954253023, 1.5428913508338753, 2.5292607312439523],
+      [0.507167459297112, 1.5377937643842157, 2.5123272276852817],
+      [0.5355526909015722, 1.5343841977607446, 2.499407325083734]
+    ],
+    "calibration_source": "native_samples.npz",
+    "calibration_source_sha256": "0e4089cef7ee64cf1fb23e4145db8074ca2f3b9adc24770fd20b99a8da2a2c6c",
+    "train_times": [0.0, 3.5, 4.5, 5.5, 11.0, 13.9, 14.2, 14.8, 15.5, 16.0],
+    "heldout_times": [3.0, 4.0, 5.0, 6.0, 13.7, 14.0, 14.5, 15.0, 15.8, 16.25],
+    "scores": [
+      {
+        "finger": "thumb",
+        "training_median_accuracy": 0.9812834224598931,
+        "heldout_accuracy": 0.9711229946524064,
+        "heldout_per_region_accuracy": [0.8769230769230769, 0.9807692307692307, 0.9927927927927928, 0.9850467289719627],
+        "boundary_normalized": [0.46473718759589167, 1.5130249119148245, 2.510580223147194]
+      },
+      {
+        "finger": "index",
+        "training_median_accuracy": 0.9951219512195122,
+        "heldout_accuracy": 0.9870731707317073,
+        "heldout_per_region_accuracy": [0.9754385964912281, 0.9780487804878049, 0.9911504424778761, 0.9982905982905983],
+        "boundary_normalized": [0.4509956821880411, 1.5092935482794778, 2.542192029357122]
+      },
+      {
+        "finger": "middle",
+        "training_median_accuracy": 1.0,
+        "heldout_accuracy": 1.0,
+        "heldout_per_region_accuracy": [1.0, 1.0, 1.0, 1.0],
+        "boundary_normalized": [0.49456291954253023, 1.5428913508338753, 2.5292607312439523]
+      },
+      {
+        "finger": "ring",
+        "training_median_accuracy": 1.0,
+        "heldout_accuracy": 0.9918918918918919,
+        "heldout_per_region_accuracy": [0.987037037037037, 0.9886956521739131, 0.9932203389830508, 0.9958333333333333],
+        "boundary_normalized": [0.507167459297112, 1.5377937643842157, 2.5123272276852817]
+      },
+      {
+        "finger": "pinky",
+        "training_median_accuracy": 1.0,
+        "heldout_accuracy": 0.993421052631579,
+        "heldout_per_region_accuracy": [0.9851063829787234, 0.9866071428571429, 0.9973451327433628, 1.0],
+        "boundary_normalized": [0.5355526909015722, 1.5343841977607446, 2.499407325083734]
+      }
+    ],
+    "method": "Fit3 ordered thresholds per finger to median native longitudinal surface coordinates of10 poses; evaluate original vertex labels on10 held-out poses. Joint1=0,joint2=1,joint3=2,tip=3. Transfer thresholds to robot collision surfaces. No human labels changed; tip remains independent.",
+    "limitations": [
+      "Approximate cross-morphology surface correspondence, not exact pointwise skin registration.",
+      "Boundary residuals and pose dependence retained in held-out scores; no claim of perfect transfer.",
+      "Palm and little-finger metacarpal remain other-hand surfaces; MCP knuckle shells and thumb base/hub join their finger semantic regions."
+    ],
+    "robot_type": "sharpa_w01",
+    "robot_surface_mapping": "W01 thumb MC/PP/DP; other fingers PP/MP/DP; MCP shells included, palm and pinky MC are other-hand. Native geometry unchanged.",
+    "source_boundary_sha256": "8036f73d02574c3f6377013fb691c646c423fa23c1f2ec55d5dfd0c08883683c"
+  }
+}

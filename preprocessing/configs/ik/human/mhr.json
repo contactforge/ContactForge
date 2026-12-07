@@ -1,0 +1,29 @@
+{
+  "name": "mhr_right_anatomical_palm",
+  "units": "m",
+  "keypoint_names": [
+    "wrist",
+    "thumb_1",
+    "thumb_2",
+    "thumb_3",
+    "thumb_tip",
+    "index_1",
+    "index_2",
+    "index_3",
+    "index_tip",
+    "middle_1",
+    "middle_2",
+    "middle_3",
+    "middle_tip",
+    "ring_1",
+    "ring_2",
+    "ring_3",
+    "ring_tip",
+    "pinky_1",
+    "pinky_2",
+    "pinky_3",
+    "pinky_tip"
+  ],
+  "palm_pose_key": "qpos_wrist_right",
+  "world_keypoints_key": "hand_keypoints"
+}

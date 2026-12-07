@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "hand": "wuji_hand2_2",
+  "handedness": "right",
+  "units": "metres",
+  "method": "same-part bone-normalized surface chart; triangle barycentric correspondence",
+  "mhr_template": "neutral pose, zero scaling parameters, zero blend parameters",
+  "mhr_topology_sha256": "3be3a9e1132e7783d3a0f30d2cbbf3a6465b676589c49d1de90e4f230050a1fb",
+  "mhr_checkpoint_sha256": "41a66cf2d50da4ef7e1ee566a7eed09cbc629cad81d4ec91c32d2ef50d42fa1b",
+  "hand_config_sha256": "f1126caabfffb47e55ddd4e03297d15b56c10d770204253c54fe5f1c52103748",
+  "robot_geometry_sha256": "efef5b570cdc3e19d5438392469aead516beeb6dadfd5e427098559ca7f812c0",
+  "vertex_field_signature": "13024713b49da20faa0d9b93b0ba0fcfd778819849f2ef49e345ea0414d0a717",
+  "collision_profile": null,
+  "collision_profile_sha256": null,
+  "scene_sha256": "70063e99395d4a784aadc9fc0bd559bc35a6c258c28409dd693fb06fadd01c08",
+  "mhr_chart": {
+    "thumb": {
+      "radial_scale_m": [
+        0.013994488893914182,
+        0.01669146120070518
+      ]
+    },
+    "index": {
+      "radial_scale_m": [
+        0.008798526092096066,
+        0.009047716408899115
+      ]
+    },
+    "middle": {
+      "radial_scale_m": [
+        0.009230351496667684,
+        0.008816102966974779
+      ]
+    },
+    "ring": {
+      "radial_scale_m": [
+        0.008377174889098749,
+        0.008080209459909726
+      ]
+    },
+    "pinky": {
+      "radial_scale_m": [
+        0.007645161448923286,
+        0.007321503011061018
+      ]
+    },
+    "palm": {
+      "center_m": [
+        0.009364875717944955,
+        -0.0031513250070477686,
+        0.03474203621942588
+      ],
+      "scale_m": [
+        0.025480529948970168,
+        0.040366875009892084,
+        0.047393777374642475
+      ]
+    },
+    "palm_frame": [
+      [
+        0.046346730669533265,
+        0.025979529623621083,
+        -0.998587524755232
+      ],
+      [
+        -0.9988654103813938,
+        -0.009751411455903943,
+        -0.046613323398226394
+      ],
+      [
+        -0.010948630044700583,
+        0.9996149128615245,
+        0.025498107478619265
+      ]
+    ]
+  },
+  "robot_chart": {
+    "thumb": {
+      "radial_scale_m": [
+        0.009543097003542979,
+        0.00994829177566557
+      ]
+    },
+    "index": {
+      "radial_scale_m": [
+        0.007432189142327512,
+        0.00783514136200427
+      ]
+    },
+    "middle": {
+      "radial_scale_m": [
+        0.007440975181658134,
+        0.007801310269340919
+      ]
+    },
+    "ring": {
+      "radial_scale_m": [
+        0.00746518962998452,
+        0.007706117423602987
+      ]
+    },
+    "pinky": {
+      "radial_scale_m": [
+        0.007494762472378144,
+        0.007688100116740499
+      ]
+    },
+    "palm": {
+      "center_m": [
+        -0.002760464394938997,
+        -0.0067042716814007895,
+        0.02365062360367851
+      ],
+      "scale_m": [
+        0.03006454474231711,
+        0.03766129437715969,
+        0.05609799236334892
+      ]
+    },
+    "palm_frame": [
+      [
+        -0.04954058124228747,
+        0.9979249919239667,
+        0.04112713585611551
+      ],
+      [
+        0.9925818694739216,
+        0.05376922903613367,
+        -0.10904174613658053
+      ],
+      [
+        -0.11102685802017,
+        0.03542005791089094,
+        -0.9931860129380388
+      ]
+    ]
+  },
+  "label_names": [
+    "palm",
+    "thumb_1",
+    "thumb_2",
+    "thumb_3",
+    "thumb_null",
+    "index_1",
+    "index_2",
+    "index_3",
+    "index_null",
+    "middle_1",
+    "middle_2",
+    "middle_3",
+    "middle_null",
+    "ring_1",
+    "ring_2",
+    "ring_3",
+    "ring_null",
+    "pinky_1",
+    "pinky_2",
+    "pinky_3",
+    "pinky_null"
+  ],
+  "validation": {
+    "mhr_vertices": 2377,
+    "robot_area_samples": 12000,
+    "robot_vertices": 10753,
+    "part_agreement": 1.0,
+    "barycentric_and_attachment_checks": "passed",
+    "forward_valid_fraction": 0.9566680689945309,
+    "forward_neutral_exposed_fraction": 0.9019772822885991,
+    "robot_vertex_neutral_exposed_fraction": 0.7954059332279364,
+    "inverse_valid_fraction": 0.9358333333333333,
+    "parts": {
+      "palm": {
+        "vertices": 405,
+        "valid": 334,
+        "chart_error_median": 0.1265055846122398,
+        "chart_error_p95": 0.4975964441676754
+      },
+      "thumb": {
+        "vertices": 374,
+        "valid": 356,
+        "chart_error_median": 0.12526421504085278,
+        "chart_error_p95": 0.34712516684320904
+      },
+      "index": {
+        "vertices": 410,
+        "valid": 407,
+        "chart_error_median": 0.07594176004147826,
+        "chart_error_p95": 0.20028539642964627
+      },
+      "middle": {
+        "vertices": 401,
+        "valid": 399,
+        "chart_error_median": 0.07708493202492002,
+        "chart_error_p95": 0.20125109546009776
+      },
+      "ring": {
+        "vertices": 407,
+        "valid": 403,
+        "chart_error_median": 0.0710713166146331,
+        "chart_error_p95": 0.1853090007728607
+      },
+      "pinky": {
+        "vertices": 380,
+        "valid": 375,
+        "chart_error_median": 0.057011806647101565,
+        "chart_error_p95": 0.17927785850145686
+      }
+    }
+  },
+  "limitations": [
+    "Anatomical approximation, not measured skin correspondence or a bijection.",
+    "No contact labels, object distances, thresholds or training rewards are generated.",
+    "Collision surfaces are the per-geom surfaces used by the supplied scene, not visual meshes.",
+    "Neutral-exposure masks identify overlapping/internal collision shells; visibility changes with articulation.",
+    "forward_valid/inverse_valid are chart-consistency masks, not empirical contact-accuracy scores.",
+    "Use names and body-local attachments in other poses; reject incompatible geometry signatures."
+  ]
+}
