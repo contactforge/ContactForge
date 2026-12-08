@@ -38,7 +38,7 @@ def make_learner(plan, output, shared_learner=None, warp_pool=None):
         nccdmax=runtime["nccdmax"],
         reward_cfg=cfg.reward_config(),
         action_reference=action_reference,
-        curriculum_settings=plan.get("curriculum"),
+        evaluation_settings=plan.get("evaluation"),
         warp_pool=warp_pool,
         bound_ccd_workspace=cfg.bound_ccd_workspace,
         shared_warp_env=(shared_learner.env if shared_learner is not None
@@ -50,9 +50,9 @@ def make_learner(plan, output, shared_learner=None, warp_pool=None):
     learner = SequenceLearner(env, cfg, output, backend=runtime["backend"],
                                shared_learner=shared_learner)
     learner.saving = plan.get("saving", {}).get("training", {})
-    if env.mdp.curriculum is not None:
-        from contactforge.runners.curriculum import CurriculumEvaluator
-        learner.curriculum_evaluator = CurriculumEvaluator(plan, output)
+    if env.mdp.evaluation_state is not None:
+        from contactforge.runners.training_evaluation import TrainingEvaluator
+        learner.training_evaluator = TrainingEvaluator(plan, output)
     return learner
 
 

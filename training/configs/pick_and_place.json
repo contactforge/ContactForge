@@ -8,15 +8,13 @@
     "ckpt_every": 50
   },
   "runtime": {},
-  "curriculum": {
+  "evaluation": {
     "evaluation_enabled": true,
     "early_stop_successes": 2,
     "eval_every": 50,
-    "early_stop_at_max_stage": false,
     "reuse_evaluation": true,
     "evaluation_score_rewards": false,
-    "failure_tail_seconds": 0.0,
-    "enabled": true
+    "failure_tail_seconds": 0.0
   },
   "async_evaluation": {
     "enabled": true,

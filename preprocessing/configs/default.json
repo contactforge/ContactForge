@@ -27,23 +27,10 @@
     "sequence": "sequence.txt",
     "output": "results"
   },
-  "curriculum": {
+  "evaluation": {
     "eval_every": 50,
-    "step_fraction": 0.03,
-    "max_fraction": 0.3,
-    "finger_velocity_share": 0.3,
-    "wrist_velocity_share": 0.4,
-    "baseline_floor": [
-      0.1,
-      1.0,
-      0.01,
-      0.1,
-      0.1,
-      1.0
-    ],
     "evaluation_enabled": true,
-    "early_stop_successes": 2,
-    "early_stop_at_max_stage": false
+    "early_stop_successes": 2
   },
   "success": {
     "pen_position_m": 0.02,

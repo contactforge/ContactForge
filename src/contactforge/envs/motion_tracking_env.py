@@ -56,7 +56,7 @@ class MotionTrackingEnv:
         reset_difficulty_temperature=25.0,
         reset_history_decay=0.999,
         action_reference=None,
-        curriculum_settings=None,
+        evaluation_settings=None,
         shared_warp_env=None,
         warp_pool=None,
         bound_ccd_workspace=False,
@@ -75,7 +75,7 @@ class MotionTrackingEnv:
         if any(w < 0 for w in reset_sampling_weights) or not np.isclose(sum(reset_sampling_weights), 1):
             raise ValueError("reset_sampling_weights must be nonnegative and sum to one")
         self.contactforge_mdp = make_task(data_dir, device, cfg=reward_cfg, goal_stride=goal_stride, action_reference=action_reference,
-                                    curriculum_settings=curriculum_settings)
+                                    evaluation_settings=evaluation_settings)
         self.mdp = self.contactforge_mdp
         self.gamma = 0.99 ** (50 / self.mdp.frequency) if gamma is None else gamma
         self.frames_per_second = int(round(self.mdp.frequency))

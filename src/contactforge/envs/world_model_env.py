@@ -33,9 +33,6 @@ class WorldModelEnv:
         goal: torch.Tensor,
     ) -> torch.Tensor:
         parts = (self.mdp.critic_features(state, frames, normalized_context), goal)
-        curriculum = getattr(self.mdp, 'curriculum', None)
-        if curriculum is not None:
-            parts += (curriculum.condition(frames),)
         position = getattr(self.mdp, 'position_curriculum', None)
         if position is not None and position.condition_dim:
             parts += (position.condition(frames),)

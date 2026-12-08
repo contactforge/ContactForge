@@ -62,7 +62,7 @@ class SequenceLearner:
         if cfg.compile:
             from contactforge.utils.torch_ops import configure_compilation
             configure_compilation()
-        self.curriculum_evaluator = None
+        self.training_evaluator = None
         self.log_dir = Path(log_dir)
         self.log_dir.mkdir(parents=True, exist_ok=True)
         self.env_device = torch.device(env.device)
@@ -80,10 +80,8 @@ class SequenceLearner:
         self.wm = (self._make_world_model().to(self.device) if shared_learner is None
                    else shared_learner.wm)
         self.pi = self._make_policy().to(self.device)
-        curriculum = getattr(self.mdp, 'curriculum', None)
-        self.critic_condition_dim = curriculum.condition_dim if curriculum is not None else 0
         position = getattr(self.mdp, 'position_curriculum', None)
-        self.critic_condition_dim += position.condition_dim if position is not None else 0
+        self.critic_condition_dim = position.condition_dim if position is not None else 0
         self.critic = Critic(self._critic_input_dim(), hidden=cfg.critic_hidden,
                              fixed_tail_dim=self.critic_condition_dim).to(self.device)
         if cfg.test_hidden_dims is not None:
@@ -414,8 +412,8 @@ class SequenceLearner:
         contract = getattr(getattr(self, "mdp", None), "checkpoint_contract", None)
         if contract is not None:
             checkpoint["task_contract"] = contract()
-        if getattr(self.mdp, 'curriculum', None) is not None:
-            checkpoint['curriculum'] = self.mdp.curriculum.state_dict()
+        if getattr(self.mdp, 'evaluation_state', None) is not None:
+            checkpoint['evaluation'] = self.mdp.evaluation_state.state_dict()
         if hasattr(self.mdp, 'motions'):
             checkpoint['motions'] = self.mdp.motions.metadata
             checkpoint['action_reference'] = self.mdp.control.default_q.cpu().tolist()
@@ -450,9 +448,9 @@ class SequenceLearner:
         validate = getattr(getattr(self, "mdp", None), "validate_checkpoint", None)
         if validate is not None:
             validate(checkpoint)
-        if getattr(self.mdp, "curriculum", None) is not None:
-            self.mdp.curriculum.load_state_dict(checkpoint["curriculum"])
-            self.sync_curriculum()
+        if getattr(self.mdp, "evaluation_state", None) is not None:
+            self.mdp.evaluation_state.load_state_dict(checkpoint.get("evaluation", {}))
+            self.sync_evaluation_state()
         if restore_wm:
             self.wm.load_state_dict(checkpoint["wm"])
             for part in getattr(self.wm, "parts", (self.wm,)):
@@ -463,11 +461,10 @@ class SequenceLearner:
                 self.pi_avg.load_state_dict(checkpoint['pi_avg'])
             else:
                 self.pi_avg.update_parameters(self.pi)
-        self.critic.load_state_dict(checkpoint["critic"])
+        self.restore_critic(checkpoint)
         if restore_wm:
             self.opt_wm.load_state_dict(checkpoint["opt_wm"])
         self.opt_pi.load_state_dict(checkpoint["opt_pi"])
-        self.opt_v.load_state_dict(checkpoint["opt_v"])
         optimizers = [(self.opt_pi, self.cfg.pi_betas), (self.opt_v, self.cfg.critic_betas)]
         if restore_wm:
             optimizers.append((self.opt_wm, self.cfg.wm_betas))
@@ -495,9 +492,28 @@ class SequenceLearner:
         self.wall_time = checkpoint["wall_time"]
         self.sim_steps = checkpoint["sim_steps"]
 
-    def sync_curriculum(self):
+    def restore_critic(self, checkpoint):
+        from copy import deepcopy
+        state = dict(checkpoint['critic'])
+        optimizer = checkpoint['opt_v']
+        weight = state['net.0.weight']
+        if ('curriculum' in checkpoint
+                and weight.shape[1] == self.critic.net[0].in_features + 7):
+            start = self.critic.net[0].in_features - self.critic_condition_dim
+            keep = torch.cat((torch.arange(start, device=weight.device),
+                              torch.arange(start + 7, weight.shape[1], device=weight.device)))
+            state['net.0.weight'] = weight.index_select(1, keep)
+            optimizer = deepcopy(optimizer)
+            parameter = optimizer['param_groups'][0]['params'][0]
+            for key, value in optimizer['state'].get(parameter, {}).items():
+                if isinstance(value, torch.Tensor) and value.shape == weight.shape:
+                    optimizer['state'][parameter][key] = value.index_select(1, keep.to(value.device))
+        self.critic.load_state_dict(state)
+        self.opt_v.load_state_dict(optimizer)
+
+    def sync_evaluation_state(self):
         if self.env.mdp is not self.mdp:
-            self.env.mdp.curriculum.load_state_dict(self.mdp.curriculum.state_dict())
+            self.env.mdp.evaluation_state.load_state_dict(self.mdp.evaluation_state.state_dict())
 
     def set_training_iteration(self, iteration):
         tasks = [self.mdp]

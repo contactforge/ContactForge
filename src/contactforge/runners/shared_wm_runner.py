@@ -131,8 +131,8 @@ class SharedWMRunner:
                       f'{len(warp_pool.scenes) if warp_pool else index + 1} physics allocations', flush=True)
         runner = cls(learners, output)
         runner.async_evaluation_settings = plan.get('async_evaluation', {})
-        runner.eval_every = plan['curriculum']['eval_every']
-        runner.required_successes = plan['curriculum']['early_stop_successes']
+        runner.eval_every = plan['evaluation']['eval_every']
+        runner.required_successes = plan['evaluation']['early_stop_successes']
         organization = dict(world_models=1, independent_policies=len(learners),
                             policy_groups=runner.sequence_groups(),
                             physics_allocations=len(warp_pool.scenes) if warp_pool else len(learners))
@@ -289,20 +289,6 @@ class SharedWMRunner:
         if self.owner.device.type == 'cuda' and checkpoint['cuda_rng_state'] is not None:
             torch.cuda.set_rng_state(checkpoint['cuda_rng_state'], self.owner.device)
 
-    def update_curriculum(self, iteration, results):
-        ready = []
-        for name, learner in self.sequences.items():
-            curriculum = learner.mdp.curriculum
-            if curriculum is None:
-                continue
-            result = results[name]
-            report = result.get('report', dict(success=False, start_frame=0,
-                                               reached_reference_end=False, reset_count=0))
-            curriculum.update({name: report}, iteration)
-            learner.sync_curriculum()
-            ready.append(curriculum.early_stop_reached)
-        return all(ready)
-
     def train(self, resume=None):
         if resume is not None:
             self.load(resume)
@@ -311,8 +297,7 @@ class SharedWMRunner:
             from contactforge.runners.async_evaluation import AsyncEvaluation
             manager = AsyncEvaluation(self.log_dir, self.async_evaluation_settings, self.eval_every,
                                       self.required_successes, resume_iteration=self.iteration,
-                                      resume_state=getattr(self, '_async_resume_state', None),
-                                      on_evaluation=self.update_curriculum)
+                                      resume_state=getattr(self, '_async_resume_state', None))
         self.async_evaluator = manager
         schedule = getattr(self, 'training_schedule', {})
         warmup_iterations = schedule.get('policy_warmup_iterations',0) if schedule.get('pretrained') else self.cfg.wm_only_iters
@@ -384,7 +369,7 @@ class SharedWMRunner:
                         policy_metrics.update(zip(policy_metrics, grouped_metrics[name]))
                     learner.iteration = iteration + 1
                     learner.wall_time = time.time() - started
-                    evaluator = learner.curriculum_evaluator
+                    evaluator = learner.training_evaluator
                     stop_reasons.append(evaluator(learner) if evaluator is not None and manager is None else None)
                     metrics[name] = scalars_to_host(dict(
                         iteration=learner.iteration, wm_loss=wm_loss, wm_err8=wm_error,
@@ -438,7 +423,7 @@ class SharedWMRunner:
             self.save()
             selected = {}
             for name, learner in self.sequences.items():
-                evaluator = learner.curriculum_evaluator
+                evaluator = learner.training_evaluator
                 selected[name] = evaluator.finalize(learner) if evaluator is not None and manager is None else {}
             logger.finish()
             return dict(

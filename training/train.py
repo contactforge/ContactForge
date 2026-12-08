@@ -43,13 +43,14 @@ def main():
         ROOT/'results'/config['name']/datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S_%fZ'))).resolve()
     output.mkdir(parents=True,exist_ok=bool(args.resume))
     if args.resume:
-        evaluation={key:plan['curriculum'][key] for key in (
-            'evaluation_enabled','early_stop_successes','eval_every','early_stop_at_max_stage',
+        evaluation={key:plan['evaluation'][key] for key in (
+            'evaluation_enabled','early_stop_successes','eval_every',
             'reuse_evaluation','evaluation_score_rewards','failure_tail_seconds')}
         async_settings=plan.get('async_evaluation',{})
         iteration_limit=plan['learner']['iterations']
         plan=json.loads((output/'resolved.json').read_text())
-        plan['curriculum'].update(evaluation)
+        plan.pop('curriculum', None)
+        plan['evaluation']=evaluation
         plan['async_evaluation']=async_settings
         plan['learner']['ckpt_every']=evaluation['eval_every']
         plan['learner']['iterations']=iteration_limit

@@ -24,13 +24,13 @@ def load(config_path, dataset=None, wm_checkpoint=None):
     motions = load_motions(path(dataset or config['dataset_file']), config.get('sequences'))
     plan.update(name=config['name'], hand=hand, hand_config=str(hand_path), motions=motions)
     from contactforge.runners.config import LearningConfig
-    from contactforge.tasks.curriculum import DEFAULTS
+    from contactforge.tasks.evaluation_state import DEFAULTS
     plan['learner'] = {'iterations': LearningConfig.iterations, 'ckpt_every': LearningConfig.ckpt_every} | plan.get('learner', {})
-    plan['curriculum'] = DEFAULTS | plan.get('curriculum', {})
+    plan['evaluation'] = DEFAULTS | plan.get('evaluation', {})
     plan['learner'].update(config.get('learner',{}))
     plan['runtime'].update(config.get('runtime',{}))
     plan['async_evaluation'] = deepcopy(config.get('async_evaluation', plan.get('async_evaluation', {})))
-    for section in ['curriculum','success','saving']:
+    for section in ['evaluation','success','saving']:
         plan[section].update(config.get(section,{}))
     for key in ['contact_point_map','collision_mesh_profile']:
         if plan['learner'].get(key):plan['learner'][key]=str(path(plan['learner'][key]))
@@ -54,8 +54,8 @@ def load(config_path, dataset=None, wm_checkpoint=None):
 def validate(plan, motions):
     from contactforge.runners.config import RunConfig
     RunConfig(**plan['learner'])
-    from contactforge.tasks.curriculum import validate as validate_curriculum
-    validate_curriculum(plan['curriculum'])
+    from contactforge.tasks.evaluation_state import validate as validate_evaluation
+    validate_evaluation(plan['evaluation'])
     for motion in motions:
         directory=Path(motion['path'])
         for name in ['reference.npz','scene.xml','hand.json','manifest.json']:
@@ -78,9 +78,9 @@ def validate(plan, motions):
     if evaluation.get('enabled'):
         assert evaluation['gpus'] and evaluation['workers_per_gpu'] > 0
         assert evaluation['threads_per_worker'] > 0 and evaluation['poll_seconds'] > 0
-        assert plan['curriculum']['evaluation_enabled']
-        assert plan['curriculum']['eval_every'] > 0
-        assert plan['curriculum']['eval_every'] % l['ckpt_every'] == 0
+        assert plan['evaluation']['evaluation_enabled']
+        assert plan['evaluation']['eval_every'] > 0
+        assert plan['evaluation']['eval_every'] % l['ckpt_every'] == 0
     assert l['hand_weight']==2 and l['pen_weight']==1
     assert not l['policy_contact'] and not l['contact_tracking']
     assert all(l[k]==0 for k in ['w_penetration','w_contact_penetration','w_unexpected_contact'])
@@ -97,9 +97,9 @@ def validate(plan, motions):
                 wm_contact_points=l.get('contact_point_count',0) if l.get('wm_vertex_contact') else 0,
                 policy_contact_reward=False,hand_object_weights=[2,1],collision_penalties=False,
                 compile=True,compile_policy=True,wm_full_graph=True,checkpoint_every=l['ckpt_every'],
-                iterations=l['iterations'], curriculum_enabled=plan['curriculum']['enabled'],
-                eval_every=plan['curriculum']['eval_every'],
-                consecutive_full_set_successes=plan['curriculum']['early_stop_successes'],
+                iterations=l['iterations'],
+                eval_every=plan['evaluation']['eval_every'],
+                consecutive_full_set_successes=plan['evaluation']['early_stop_successes'],
                 async_evaluation=evaluation,
                 initialization='pretrained_wm' if training.get('wm_checkpoint') else 'scratch',
                 wm_checkpoint=training.get('wm_checkpoint'),

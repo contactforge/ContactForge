@@ -71,7 +71,7 @@ def worker(index, gpu, threads, inbox, outbox, log_path, evaluator):
 
 class AsyncEvaluation:
     def __init__(self, directory, settings, every, required, *, resume_state=None,
-                 resume_iteration=0, evaluator=evaluate_job, on_evaluation=None):
+                 resume_iteration=0, evaluator=evaluate_job):
         self.settings = settings
         self.every, self.required = every, required
         stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S_%fZ')
@@ -87,7 +87,6 @@ class AsyncEvaluation:
         self.outbox = self.context.Queue()
         self.inboxes, self.processes = [], []
         self.evaluator = evaluator
-        self.on_evaluation = on_evaluation
         self.closed = False
         self.gpus = [str(gpu) for gpu in settings['gpus']]
         self.worker_count = len(self.gpus) * settings['workers_per_gpu']
@@ -176,9 +175,7 @@ class AsyncEvaluation:
                   f'consecutive full-set successes {self.streak}/{self.required}', flush=True)
             if row['errors']:
                 print(f'[ContactForge evaluation] worker errors recorded in {self.directory}', flush=True)
-            curriculum_ready = (self.on_evaluation(iteration, state['results'])
-                                if self.on_evaluation is not None else True)
-            if self.required and self.streak >= self.required and curriculum_ready:
+            if self.required and self.streak >= self.required:
                 self.stop_iteration = iteration
                 write_json(self.directory / 'successful_checkpoint.json', dict(
                     iteration=iteration, world_model=str(self.training_directory / 'wm_history' / f'world_model_{iteration:06d}.pt'),

@@ -104,7 +104,7 @@ def state_tracking_terms(task, state, frames, poses=None):
     terms = tracking_terms(task, errors(task, state, frames))
     terms["wrist_pos"] *= task.cfg.wrist_pos_multiplier
     if task.cfg.profile == "baseline":
-        return curriculum_tracking(task, normalize_hand_terms(task, terms), frames)
+        return normalize_hand_terms(task, terms)
     scale = 2 * task.cfg.hand_weight / (task.cfg.hand_weight + task.cfg.pen_weight)
 
     terms["wrist_pos"] *= 0.75
@@ -125,15 +125,6 @@ def state_tracking_terms(task, state, frames, poses=None):
         -1
     )
     terms = normalize_hand_terms(task, terms)
-    return curriculum_tracking(task, terms, frames)
-
-
-def curriculum_tracking(task, terms, frames):
-    if getattr(task, "curriculum", None) is not None:
-        factor = 1 - task.curriculum.fractions(frames)
-        terms = {name: value if (name.startswith(("pen_", "contact_"))
-                                 and name != "contact_reference_penalty") else value * factor
-                 for name, value in terms.items()}
     return terms
 
 

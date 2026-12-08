@@ -48,7 +48,7 @@ def object_errors(task, state, frames):
 
 class MultiObjectTask(SingleObjectTask):
     def __init__(self, data_dir, device='cpu', cfg=None, goal_stride=None, hand=None,
-                 action_reference=None, curriculum_settings=None):
+                 action_reference=None, evaluation_settings=None):
         motions = MotionLibrary(data_dir, device)
         layouts = [json.loads((p / 'objects.json').read_text())['objects'] for p in motions.paths]
         names = [o['name'] for o in layouts[0]]
@@ -59,7 +59,7 @@ class MultiObjectTask(SingleObjectTask):
             entries = [(name, path / layout[i]['path'])
                        for name, path, layout in zip(motions.names, motions.paths, layouts)]
             objects.append(SingleObjectTask(entries, device, copy.copy(cfg), goal_stride, hand,
-                                   action_reference, curriculum_settings))
+                                   action_reference, evaluation_settings))
 
         self.__dict__.update(objects[0].__dict__)
         self.objects, self.object_names, self.num_objects = objects, names, len(objects)
@@ -81,7 +81,7 @@ class MultiObjectTask(SingleObjectTask):
             task.reference_origins = objects[0].reference_origins
             task.reference_rotations = objects[0].reference_rotations
             task.control = self.control
-            task.curriculum = self.curriculum
+            task.evaluation_state = self.evaluation_state
             task.position_curriculum = self.position_curriculum
         self.reference = combine_states([t.reference for t in objects])
         self.reference_contact = self.reference[6]
@@ -107,9 +107,9 @@ class MultiObjectTask(SingleObjectTask):
             return self
         task = MultiObjectTask(self.motions.directory, device, copy.copy(self.cfg), self.goal_stride,
                                self.hand, self.control.default_q.cpu().tolist(),
-                               self.curriculum.settings if self.curriculum else None)
-        if self.curriculum:
-            task.curriculum.load_state_dict(self.curriculum.state_dict())
+                               self.evaluation_state.settings if self.evaluation_state else None)
+        if self.evaluation_state:
+            task.evaluation_state.load_state_dict(self.evaluation_state.state_dict())
         task.set_training_iteration(self.position_curriculum.iteration)
         return task
 

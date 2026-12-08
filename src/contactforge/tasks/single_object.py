@@ -30,6 +30,13 @@ from contactforge.tasks.contact.state import CONTACT_DIM, NAMES, STATE_VERSION, 
 CONTROL_DT = 1 / 400
 
 
+def without_legacy_critic_conditioning(contract):
+    result = {key: value for key, value in contract.items() if key != 'curriculum_conditioning'}
+    if 'objects' in result:
+        result['objects'] = [without_legacy_critic_conditioning(item) for item in result['objects']]
+    return result
+
+
 class SingleObjectTask:
     context_dim = 1
     max_step_reward = 8 * CONTROL_DT
@@ -42,7 +49,7 @@ class SingleObjectTask:
         goal_stride=None,
         hand=None,
         action_reference=None,
-        curriculum_settings=None,
+        evaluation_settings=None,
     ):
         self.motions = MotionLibrary(data_dir, device)
         self.data_dir = self.motions.paths[0]
@@ -52,14 +59,12 @@ class SingleObjectTask:
         self.position_curriculum = PositionErrorCurriculum(
             self.cfg.position_error_curriculum, self.cfg.term_pen_pos, device)
         self.relative_pose = self.cfg.relative_reference and self.cfg.relative_pose
-        from contactforge.tasks.curriculum import DEFAULTS, MotionCurriculum
-        self.curriculum = (MotionCurriculum(self.motions, curriculum_settings, device)
-                           if curriculum_settings is not None and curriculum_settings.get('eval_every', DEFAULTS['eval_every']) else None)
+        from contactforge.tasks.evaluation_state import DEFAULTS, SuccessTracker
+        self.evaluation_state = (SuccessTracker(self.motions, evaluation_settings)
+                           if evaluation_settings is not None and evaluation_settings.get('eval_every', DEFAULTS['eval_every']) else None)
         hand_budget = 8 * self.cfg.hand_weight / (self.cfg.hand_weight + self.cfg.pen_weight)
         if self.cfg.wrist_budget is not None and not 0 < self.cfg.wrist_budget < hand_budget:
             raise ValueError('wrist_budget must be between zero and the total hand reward budget')
-        if self.curriculum is not None and self.cfg.wrist_budget is None:
-            raise ValueError('Curriculum requires reward.wrist_budget')
         if self.cfg.hard_velocity_limits and not self.cfg.hand_motion_limits:
             raise ValueError("hard_velocity_limits requires hand_motion_limits")
         self.symmetry = AxialSymmetry(self.data_dir / "symmetries.json", device)
@@ -350,8 +355,6 @@ class SingleObjectTask:
                                                   else 'initial_wrist_translation_v1')
         if self.symmetry.discrete_only:
             contract['task'] = 'object_discrete_symmetry'
-        if self.curriculum is not None:
-            contract['curriculum_conditioning'] = 'critic_only_bounded_v2'
         if self.position_curriculum.condition_dim:
             contract['position_curriculum_conditioning'] = 'critic_threshold_v1'
         return contract
@@ -366,9 +369,11 @@ class SingleObjectTask:
             saved = {"policy_contact": True, "relative_reference": False,
                      "relative_pose": False,
                      "policy_spherical_invariant": False, **saved}
+        if saved is not None:
+            saved = without_legacy_critic_conditioning(saved)
         if saved != self.checkpoint_contract():
             raise ValueError(
-                "Checkpoint task/contact state/curriculum goal definition differs from this run. "
+                "Checkpoint task/contact state/goal definition differs from this run. "
                 "Changed state/goal dimensions require a fresh training output."
             )
 
@@ -389,8 +394,6 @@ class SingleObjectTask:
 
     def transition_reward(self, state, previous_state, frames=None):
         terms = self.motion_limits.terms(state, previous_state) if self.motion_limits is not None else {}
-        if self.curriculum is not None:
-            terms.update(self.curriculum.terms(self, state, previous_state, frames))
         return sum(terms.values(), torch.zeros_like(state[0][..., 0])) * self.control_dt
 
 
@@ -399,9 +402,9 @@ class SingleObjectTask:
             return self
         task = SingleObjectTask(self.motions.directory, device, copy.copy(self.cfg), self.goal_stride, self.hand,
                        self.control.default_q.cpu().tolist(),
-                       self.curriculum.settings if self.curriculum is not None else None)
-        if self.curriculum is not None:
-            task.curriculum.load_state_dict(self.curriculum.state_dict())
+                       self.evaluation_state.settings if self.evaluation_state is not None else None)
+        if self.evaluation_state is not None:
+            task.evaluation_state.load_state_dict(self.evaluation_state.state_dict())
         task.set_training_iteration(self.position_curriculum.iteration)
         return task
 

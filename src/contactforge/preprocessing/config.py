@@ -76,7 +76,7 @@ def canonicalize(values):
 
     for section in ("rate", "runtime", "learning", "model", "reward", "constraints",
                     "episode", "schedule", "iteration_schedule", "ik", "saving", "paths", "contact",
-                    "queue", "cluster", "success", "curriculum", "training"):
+                    "queue", "cluster", "success", "evaluation", "training"):
         if section in result and result[section] is None:
             result.pop(section)
     for section in ('reward', 'constraints'):
@@ -179,7 +179,7 @@ def merge(base, overrides):
 
 def default_settings():
     from dataclasses import asdict
-    from contactforge.tasks.curriculum import DEFAULTS as CURRICULUM_DEFAULTS
+    from contactforge.tasks.evaluation_state import DEFAULTS as EVALUATION_DEFAULTS
     learner = asdict(LearningConfig())
     learner.update(iterations_per_second=None, collision_batch_size=0)
     reward = asdict(RunConfig().reward_config())
@@ -191,7 +191,7 @@ def default_settings():
         experiment=None, experiments={},
         training=dict(mode='joint', sequence=None, sequences=None, wm_checkpoint=None),
         success=deepcopy(PEN_SUCCESS_DEFAULTS),
-        curriculum=deepcopy(CURRICULUM_DEFAULTS),
+        evaluation=deepcopy(EVALUATION_DEFAULTS),
         rate=dict(source_hz=120, control_hz=120, record_hz=120, physics_hz=1000),
         runtime=dict(num_envs=768, device='cuda:0', backend='warp', nconmax=512,
                      njmax=2048, nccdmax=None, wm_microbatch=0, pi_microbatch=0,
@@ -322,8 +322,8 @@ def validate(settings):
             raise ValueError(f"Unknown ik.{section} fields: {sorted(unknown)}")
     if settings['contact']['contact_cutoff_m'] <= 0 or settings['learning']['wm_contact_weight'] < 0:
         raise ValueError('contact_cutoff_m must be positive and wm_contact_weight nonnegative')
-    from contactforge.tasks.curriculum import validate as validate_curriculum
-    validate_curriculum(settings['curriculum'])
+    from contactforge.tasks.evaluation_state import validate as validate_evaluation
+    validate_evaluation(settings['evaluation'])
     from contactforge.tasks.position_curriculum import validate as validate_position_curriculum
     validate_position_curriculum(settings['episode'].get('position_error_curriculum'))
     success = settings['success']

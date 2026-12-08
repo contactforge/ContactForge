@@ -46,7 +46,7 @@ def evaluate(plan, checkpoint_path, output, max_steps=None, failure_tail_seconds
     success_limits = PEN_SUCCESS_DEFAULTS | plan.get('success', {})
     networks.AMP_DTYPE = {"bf16": torch.bfloat16, "fp16": torch.float16}.get(cfg.amp)
 
-    signature = json.dumps([str(plan['data_dir']), runtime, plan['learner'], plan.get('curriculum'),
+    signature = json.dumps([str(plan['data_dir']), runtime, plan['learner'], plan.get('evaluation'),
                             score_rewards, checkpoint_action_reference(checkpoint)], sort_keys=True)
     reused = session is not None and session.get('signature') == signature
     if reused:
@@ -56,7 +56,7 @@ def evaluate(plan, checkpoint_path, output, max_steps=None, failure_tail_seconds
             plan["data_dir"], count, runtime["device"], runtime["backend"],
             gamma=cfg.gamma, goal_stride=cfg.goal_stride, auto_reset=False,
             action_reference=checkpoint_action_reference(checkpoint),
-            reward_cfg=cfg.reward_config(), curriculum_settings=plan.get("curriculum"),
+            reward_cfg=cfg.reward_config(), evaluation_settings=plan.get("evaluation"),
             nconmax=runtime["nconmax"], njmax=runtime["njmax"], nccdmax=runtime["nccdmax"],
         )
     mdp = env.mdp
@@ -64,8 +64,6 @@ def evaluate(plan, checkpoint_path, output, max_steps=None, failure_tail_seconds
     if success_limits['position_from_termination']:
         success_limits['pen_position_m'] = float(mdp.position_curriculum.threshold)
     mdp.validate_checkpoint(checkpoint)
-    if mdp.curriculum is not None:
-        mdp.curriculum.load_state_dict(checkpoint["curriculum"], plan.get("motion_name"))
     if start_seconds is None:
         start_seconds = cfg.start_frame / mdp.frequency
     if not np.isfinite(start_seconds) or start_seconds < 0:
@@ -90,7 +88,6 @@ def evaluate(plan, checkpoint_path, output, max_steps=None, failure_tail_seconds
     initialized = time.perf_counter()
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    from contactforge.tasks.curriculum import NAMES, motion_energy
 
     destinations = ([output / f'motion_{index:04d}' for index in range(count)]
                     if multi_clip else [output])
@@ -98,7 +95,6 @@ def evaluate(plan, checkpoint_path, output, max_steps=None, failure_tail_seconds
     limits = remaining if max_steps is None else np.minimum(remaining, max_steps)
     stop_steps = torch.as_tensor(limits, device=env.device).clone()
     starts = mdp.motions.starts + start_frame
-    energy_sum = torch.zeros(count, 6, dtype=torch.float64, device=env.device)
     finite = torch.ones(count, dtype=torch.bool, device=env.device)
     first_failure = torch.zeros(count, dtype=torch.long, device=env.device)
     history_steps = (cfg.hist - 1) * cfg.hist_stride + 1
@@ -115,11 +111,8 @@ def evaluate(plan, checkpoint_path, output, max_steps=None, failure_tail_seconds
                    else torch.cat((history[:, 1:], obs[:, None]), 1))
         action = policy(history[:, ::cfg.hist_stride], mdp.goal(info['f'], cfg.goal_frames))
         action = policy_action_to_control(mdp, action, info['f'])
-        previous_state = state
         result = env.step(action)
         state = unflatten_state(result.info[CONTACTFORGE_TRANSITION_KEY]['s1'], getattr(mdp, "num_objects", 1), getattr(mdp, "state_contact_dim", 20))
-        energy = motion_energy(mdp, state, previous_state).double()
-        energy_sum += torch.where(active[:, None], energy, 0)
         qpos = state_qpos(state)
         finite &= ~active | torch.isfinite(qpos).all(-1)
         position_errors, rotation_errors = object_errors(mdp, state, result.info[CONTACTFORGE_STATE_KEY]['f'])
@@ -146,7 +139,6 @@ def evaluate(plan, checkpoint_path, output, max_steps=None, failure_tail_seconds
     object_position_errors = torch.stack(object_position_errors).cpu().numpy()
     object_rotation_errors = torch.stack(object_rotation_errors).cpu().numpy()
     rolled_out = time.perf_counter()
-    rms = (energy_sum / stop_steps[:, None]).sqrt().cpu().tolist()
     reports = {}
     for index, ((name, _), destination, steps) in enumerate(zip(entries, destinations, steps_per_clip)):
         destination.mkdir(parents=True, exist_ok=True)
@@ -164,7 +156,7 @@ def evaluate(plan, checkpoint_path, output, max_steps=None, failure_tail_seconds
             first_failure_reference_seconds=(start_frame + first) / mdp.frequency if first is not None else None,
             reached_reference_end=bool(steps == remaining[index]),
             success=bool(start_frame == 0 and first is None and steps == remaining[index]),
-            success_thresholds=success_limits, motion_rms=dict(zip(NAMES, rms[index])),
+            success_thresholds=success_limits,
             max_object_position_error_m=object_position_errors[:steps, index].max(0).tolist(),
             max_object_rotation_error_deg=object_rotation_errors[:steps, index].max(0).tolist(),
             position_failure_threshold_m=float(mdp.position_curriculum.threshold),
