@@ -3,12 +3,15 @@ from __future__ import annotations
 import torch
 
 from contactforge.utils.torch_ops import clip_grad_norm
+
 KEYS = ('s', 'a', 'xi', 'f', 's1', 'mask')
 
 
 def forward_backward(learner, window):
     if 'wm_context' in window:
-        predicted = learner._wm_rollout_fn(window['s'], window['a'], window['wm_context'], contexts_ready=True)
+        predicted = learner._wm_rollout_fn(
+            window['s'], window['a'], window['wm_context'], contexts_ready=True
+        )
     else:
         predicted = learner._wm_rollout_fn(window['s'], window['a'], window['xi'], window['f'])
     loss, last_error = learner._wm_err_fn(predicted, window['s1'], window['mask'])
@@ -24,13 +27,20 @@ def forward_backward(learner, window):
 def configure_optimizer(learner):
     optimizer = learner.opt_wm
     for group in optimizer.param_groups:
-        group.update(lr=torch.as_tensor(group['lr'], device=learner.device).clone(),
-                     capturable=True, fused=True, foreach=False)
+        group.update(
+            lr=torch.as_tensor(group['lr'], device=learner.device).clone(),
+            capturable=True,
+            fused=True,
+            foreach=False,
+        )
         for parameter in group['params']:
             state = optimizer.state[parameter]
             if not state:
-                state.update(step=torch.zeros((), device=parameter.device),
-                             exp_avg=torch.zeros_like(parameter), exp_avg_sq=torch.zeros_like(parameter))
+                state.update(
+                    step=torch.zeros((), device=parameter.device),
+                    exp_avg=torch.zeros_like(parameter),
+                    exp_avg_sq=torch.zeros_like(parameter),
+                )
             else:
                 state['step'] = state['step'].to(parameter.device)
     optimizer.found_inf = torch.zeros((), device=learner.device)
@@ -53,15 +63,26 @@ class FullWorldModelGraph:
         keys = ('s', 'a', 'wm_context', 's1', 'mask') if 'wm_context' in window else KEYS
         self.inputs = {key: window[key].detach().clone() for key in keys}
         self.parameters = tuple(learner.wm.parameters())
-        self.buffers = [(module, name, value) for module in learner.wm.modules()
-                        for name, value in module.named_buffers(recurse=False)]
+        self.buffers = [
+            (module, name, value)
+            for module in learner.wm.modules()
+            for name, value in module.named_buffers(recurse=False)
+        ]
         for parameter in self.parameters:
             parameter.grad = torch.zeros_like(parameter)
         self.gradients = tuple(p.grad for p in self.parameters)
-        tensors = [*self.parameters, *(value for _, _, value in self.buffers),
-                   learner._wm_full_graph_skips, learner.opt_wm.found_inf]
-        tensors += [value for state in learner.opt_wm.state.values()
-                    for value in state.values() if isinstance(value, torch.Tensor)]
+        tensors = [
+            *self.parameters,
+            *(value for _, _, value in self.buffers),
+            learner._wm_full_graph_skips,
+            learner.opt_wm.found_inf,
+        ]
+        tensors += [
+            value
+            for state in learner.opt_wm.state.values()
+            for value in state.values()
+            if isinstance(value, torch.Tensor)
+        ]
 
         saved = [value.detach().clone() for value in tensors]
         stream = torch.cuda.Stream(device=learner.device)
@@ -79,7 +100,10 @@ class FullWorldModelGraph:
             for destination, source in zip(tensors, saved):
                 destination.copy_(source)
         self.replays = 0
-        print('Full WM CUDA Graph ready: forward, backward, float64 norm clipping, fused Adam', flush=True)
+        print(
+            'Full WM CUDA Graph ready: forward, backward, float64 norm clipping, fused Adam',
+            flush=True,
+        )
 
     def step(self):
         self.learner.opt_wm.zero_grad(set_to_none=False)

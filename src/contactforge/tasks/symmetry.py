@@ -35,10 +35,12 @@ class AxialSymmetry(nn.Module):
             return vector / length
 
         continuous = spec.get('continuous', {})
-        self.spherical = (continuous.get('type') == 'SO3'
-                          or continuous.get('axis') == 'all')
-        axis = (np.array([0., 0., 1.]) if self.spherical or self.discrete_only
-                else unit(continuous.get('axis'), 'continuous.axis'))
+        self.spherical = continuous.get('type') == 'SO3' or continuous.get('axis') == 'all'
+        axis = (
+            np.array([0.0, 0.0, 1.0])
+            if self.spherical or self.discrete_only
+            else unit(continuous.get('axis'), 'continuous.axis')
+        )
         discrete = spec.get("discrete", [])
         if not isinstance(discrete, list):
             raise ValueError("discrete must be a list")
@@ -54,7 +56,9 @@ class AxialSymmetry(nn.Module):
             for angle in angles:
                 rotation = Rotation.from_rotvec(direction * np.deg2rad(angle)).as_matrix()
                 if self.discrete_only:
-                    if not any(np.allclose(rotation, saved, atol=1e-7, rtol=0) for saved in rotations):
+                    if not any(
+                        np.allclose(rotation, saved, atol=1e-7, rtol=0) for saved in rotations
+                    ):
                         rotations.append(rotation)
                     continue
                 transformed = rotation @ axis
@@ -77,13 +81,19 @@ class AxialSymmetry(nn.Module):
             for rotation in rotations:
                 for generator in generators:
                     candidate = rotation @ generator
-                    if not any(np.allclose(candidate, saved, atol=1e-7, rtol=0) for saved in rotations):
+                    if not any(
+                        np.allclose(candidate, saved, atol=1e-7, rtol=0) for saved in rotations
+                    ):
                         if len(rotations) >= 128:
-                            raise ValueError('Discrete rotations must generate a finite symmetry group (at most 128)')
+                            raise ValueError(
+                                'Discrete rotations must generate a finite symmetry group (at most 128)'
+                            )
                         rotations.append(candidate)
             matrices = np.round(np.asarray(rotations), 8)
             matrices[abs(matrices) < 1e-8] = 0
-            self.register_buffer('rotations', torch.tensor(matrices, dtype=torch.float32, device=device))
+            self.register_buffer(
+                'rotations', torch.tensor(matrices, dtype=torch.float32, device=device)
+            )
             self.contract = {'version': 1, 'discrete_rotations': matrices.tolist()}
 
     def align_rotation(self, rotation, reference_rotation):

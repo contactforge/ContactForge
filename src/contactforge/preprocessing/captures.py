@@ -12,6 +12,7 @@ def materialize_segment(directory, output):
     metadata = json.loads(annotation.read_text())
     source = (annotation.parent / metadata['source_directory']).resolve()
     from contactforge.preprocessing.table_alignment import capture_table, write_table
+
     table = metadata.get('table_alignment') or capture_table(source)
     if 'start_frame' not in metadata:
         if len(metadata.get('intervals', [])) != 1:
@@ -49,12 +50,20 @@ def materialize_segment(directory, output):
         destination.parent.mkdir(parents=True, exist_ok=True)
         if origin.suffix == '.npz':
             with np.load(origin, allow_pickle=False) as archive:
-                values = {name: value[start:stop] if name not in ('faces', 'triangles') and name in (item.get('fields') or archive.files)
-                          and value.ndim and value.shape[0] == metadata['source_frame_count']
-                          else value for name, value in archive.items()}
+                values = {
+                    name: value[start:stop]
+                    if name not in ('faces', 'triangles')
+                    and name in (item.get('fields') or archive.files)
+                    and value.ndim
+                    and value.shape[0] == metadata['source_frame_count']
+                    else value
+                    for name, value in archive.items()
+                }
             np.savez_compressed(destination, **values)
         elif destination.name == 'frame_range.json':
-            destination.write_text(json.dumps(dict(start_frame=0, end_frame=stop - start - 1)) + '\n')
+            destination.write_text(
+                json.dumps(dict(start_frame=0, end_frame=stop - start - 1)) + '\n'
+            )
         else:
             shutil.copy2(origin, destination)
     for origin in (source / 'object_pose').glob('*.json'):
@@ -65,5 +74,8 @@ def materialize_segment(directory, output):
         if len(hand['global_pose']) != stop - start:
             raise ValueError('Segment did not produce the requested number of hand frames')
     write_table(output, table)
-    marker.write_text(json.dumps(dict(signature=signature, segment=metadata, table_alignment=table), indent=2) + '\n')
+    marker.write_text(
+        json.dumps(dict(signature=signature, segment=metadata, table_alignment=table), indent=2)
+        + '\n'
+    )
     return output

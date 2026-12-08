@@ -7,6 +7,7 @@ def policy_action_to_control(task, action, frames):
     to_world = getattr(task, 'policy_action_to_world', None)
     return to_world(action, frames) if to_world is not None else action
 
+
 def checkpoint_action_reference(checkpoint):
     value = checkpoint.get('action_reference')
     if value is None:

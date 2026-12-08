@@ -26,31 +26,24 @@ class RetargetIK(BoundedIK):
         self.ignored_table_geoms = {model.geom(name).id for name in ignored_table_geoms}
         self.table_geoms = set(np.flatnonzero(model.geom_type == mujoco.mjtGeom.mjGEOM_PLANE))
         self.options = SimpleNamespace(
-            bounded_iterations=iterations, penetration_tolerance=self.settings.get("penetration_tolerance", 0.003)
+            bounded_iterations=iterations,
+            penetration_tolerance=self.settings.get("penetration_tolerance", 0.003),
         )
         self.mocap_ids = np.array([], dtype=int)
-        joints = [
-            model.joint(n).id for f in adapter["fingers"].values() for n in f["joints"]
-        ]
+        joints = [model.joint(n).id for f in adapter["fingers"].values() for n in f["joints"]]
         root_joints = {model.joint(n).id for n in adapter["wrist_joints"]}
         object_joint = model.joint(adapter["object_joint"]).id
         expected = set(range(model.njnt)) - root_joints - {object_joint}
         if set(joints) != expected:
             raise ValueError("Adapter must configure every finger joint exactly once")
         self.qadr, self.vadr = model.jnt_qposadr[joints], model.jnt_dofadr[joints]
-        self.lower = np.where(
-            model.jnt_limited[joints], model.jnt_range[joints, 0], -np.inf
-        )
-        self.upper = np.where(
-            model.jnt_limited[joints], model.jnt_range[joints, 1], np.inf
-        )
+        self.lower = np.where(model.jnt_limited[joints], model.jnt_range[joints, 0], -np.inf)
+        self.upper = np.where(model.jnt_limited[joints], model.jnt_range[joints, 1], np.inf)
         self.step = np.full(len(joints), self.settings.get("joint_step", 0.12))
         self.frame_step = np.full(len(joints), self.settings.get("joint_step", 0.12))
         mapping = position_control_map(model)
 
-        limited = model.actuator_ctrllimited.astype(bool) & (
-            abs(mapping[:, self.qadr]).sum(1) > 0
-        )
+        limited = model.actuator_ctrllimited.astype(bool) & (abs(mapping[:, self.qadr]).sum(1) > 0)
         self.control = mapping[limited][:, self.qadr]
         self.ctrl_bounds = model.actuator_ctrlrange[limited]
         self.points = [f["points"] for f in adapter["fingers"].values()]
@@ -72,14 +65,10 @@ class RetargetIK(BoundedIK):
         for chain in adapter["fingers"].values():
             for region in chain["contact_regions"]:
                 name = region["human_region"]
-                self.contact_indices.append(
-                    motion["contact_names"].tolist().index(name)
-                )
+                self.contact_indices.append(motion["contact_names"].tolist().index(name))
                 self.groups.append([model.geom(n).id for n in region["geoms"]])
                 self.probes.append(model.geom("retarget_probe_" + name).id)
-                self.probe_mocap.append(
-                    int(model.body("retarget_probe_" + name).mocapid[0])
-                )
+                self.probe_mocap.append(int(model.body("retarget_probe_" + name).mocapid[0]))
         self.object_joint = model.joint(adapter["object_joint"]).id
         self.object_qadr = int(model.jnt_qposadr[self.object_joint])
         self.palm_site = model.site(adapter["palm_site"]).id
@@ -94,17 +83,18 @@ class RetargetIK(BoundedIK):
         for f, chain in enumerate(self.points):
             points = np.array([point_position(self.model, data, p) for p in chain])
             js = np.array(
-                [
-                    self.point_jacobian(data, p, b)
-                    for p, b in zip(points, self.point_bodies[f])
-                ]
+                [self.point_jacobian(data, p, b) for p, b in zip(points, self.point_bodies[f])]
             )
             local = (points - origin) @ rotation
             local_jac = np.einsum("ij,njk->nik", rotation.T, js)
 
             errors = local[1:] - self.target_local[f, 1:]
             residual.append((errors / self.settings.get("position_std", 0.02)).ravel())
-            jac.append((local_jac[1:] / self.settings.get("position_std", 0.02)).reshape(-1, len(self.qadr)))
+            jac.append(
+                (local_jac[1:] / self.settings.get("position_std", 0.02)).reshape(
+                    -1, len(self.qadr)
+                )
+            )
             positions.append(np.linalg.norm(errors, axis=-1))
             for j in range(len(chain) - 1):
                 v = local[j + 1] - local[j]
@@ -124,9 +114,7 @@ class RetargetIK(BoundedIK):
             best = None
             for geom in self.groups[k]:
                 witnesses = np.zeros(6)
-                mujoco.mj_geomDistance(
-                    self.model, data, geom, self.probes[k], 1.0, witnesses
-                )
+                mujoco.mj_geomDistance(self.model, data, geom, self.probes[k], 1.0, witnesses)
                 if not np.any(witnesses):
                     continue
                 point = witnesses[:3].copy()
@@ -148,8 +136,9 @@ class RetargetIK(BoundedIK):
         for c in data.contact:
             g1, g2 = map(int, c.geom)
 
-            if ((g1 in self.ignored_table_geoms and g2 in self.table_geoms)
-                    or (g2 in self.ignored_table_geoms and g1 in self.table_geoms)):
+            if (g1 in self.ignored_table_geoms and g2 in self.table_geoms) or (
+                g2 in self.ignored_table_geoms and g1 in self.table_geoms
+            ):
                 ignored_depth = max(ignored_depth, -float(c.dist))
                 continue
             j1 = self.point_jacobian(data, c.pos, int(self.model.geom_bodyid[g1]))
@@ -166,14 +155,15 @@ class RetargetIK(BoundedIK):
                 residual.append(np.array([self.settings.get("collision_weight", 100.0) * c.dist]))
                 jac.append(self.settings.get("collision_weight", 100.0) * row[None])
         if previous is not None:
-            residual.append(self.settings.get("smooth_weight", 0.2) * (data.qpos[self.qadr] - previous[self.qadr]))
+            residual.append(
+                self.settings.get("smooth_weight", 0.2)
+                * (data.qpos[self.qadr] - previous[self.qadr])
+            )
             jac.append(self.settings.get("smooth_weight", 0.2) * np.eye(len(self.qadr)))
         residual, jac = np.concatenate(residual), np.vstack(jac)
         q = data.qpos[self.qadr]
         control = self.control @ q
-        joint_violation = max(
-            0.0, float(np.max(np.maximum(self.lower - q, q - self.upper)))
-        )
+        joint_violation = max(0.0, float(np.max(np.maximum(self.lower - q, q - self.upper))))
         control_violation = max(
             0.0,
             float(
@@ -248,7 +238,9 @@ def prepare_model(scene, adapter):
     return model
 
 
-def solve(motion_path, scene, adapter_path, output, iterations, ignored_table_geoms=(), options=None):
+def solve(
+    motion_path, scene, adapter_path, output, iterations, ignored_table_geoms=(), options=None
+):
     with np.load(motion_path, allow_pickle=False) as archive:
         motion = dict(archive)
     adapter = json.loads(adapter_path.read_text())
@@ -283,7 +275,9 @@ def solve(motion_path, scene, adapter_path, output, iterations, ignored_table_ge
                 world=motion["contact_world"][frame, solver.contact_indices],
             )
             solver.options.bounded_iterations = (
-                max(solver.settings.get("first_frame_iterations", 100), iterations) if i == 0 else iterations
+                max(solver.settings.get("first_frame_iterations", 100), iterations)
+                if i == 0
+                else iterations
             )
             result = solver.solve(initial, np.zeros((0, 7)), contact, previous)
             previous = result["qpos"].copy()
@@ -306,14 +300,10 @@ def solve(motion_path, scene, adapter_path, output, iterations, ignored_table_ge
                     frames=i + 1,
                     total=stop - start,
                     elapsed_s=time.monotonic() - began,
-                    point_error_mm=float(
-                        np.mean(record["local_point_errors_m"]) * 1000
-                    ),
+                    point_error_mm=float(np.mean(record["local_point_errors_m"]) * 1000),
                     penetration_mm=record["penetration_m"] * 1000,
                 )
-                (output / "progress.json").write_text(
-                    json.dumps(progress, indent=2) + "\n"
-                )
+                (output / "progress.json").write_text(json.dumps(progress, indent=2) + "\n")
                 print(json.dumps(progress), flush=True)
     qpos = np.asarray(poses)
     qvel = np.zeros((len(qpos), model.nv))
@@ -359,15 +349,18 @@ def solve(motion_path, scene, adapter_path, output, iterations, ignored_table_ge
         wrist_max_angle_rad=max(r["wrist_angle_error_rad"] for r in records),
         joint_limit_max_violation=max(r["joint_limit_violation"] for r in records),
         ignored_wrist_table_geoms=list(ignored_table_geoms),
-        ignored_wrist_table_max_penetration_mm=1000 * max(r["ignored_wrist_table_penetration_m"] for r in records),
+        ignored_wrist_table_max_penetration_mm=1000
+        * max(r["ignored_wrist_table_penetration_m"] for r in records),
         physical_fail_frames=sum(not r["physical_passed"] for r in records),
         tracking_fail_frames=sum(not r["tracking_passed"] for r in records),
         elapsed_s=time.monotonic() - began,
         dynamic_execution_validated=False,
     )
     contract = {
-        "version": 1, "method": "prescribed_palm_local_bone_lengths",
-        "hand": adapter["name"], "palm_site": adapter["palm_site"],
+        "version": 1,
+        "method": "prescribed_palm_local_bone_lengths",
+        "hand": adapter["name"],
+        "palm_site": adapter["palm_site"],
         "human_palm_from_robot_palm": adapter["human_palm_from_robot_palm"],
         "motion_sha256": hashlib.sha256(motion_path.read_bytes()).hexdigest(),
         "adapter_sha256": hashlib.sha256(adapter_path.read_bytes()).hexdigest(),

@@ -56,9 +56,7 @@ def skeleton_to_keypoints(
         for finger in FINGERS
         for suffix in ("1", "2", "3", "_null")
     ]
-    keypoints = np.concatenate(
-        [wrist_positions[:, None], joints[:, indices, :3]], axis=1
-    )
+    keypoints = np.concatenate([wrist_positions[:, None], joints[:, indices, :3]], axis=1)
     if palm_poses is None:
         z_axis = keypoints[:, 9] - keypoints[:, 0]
         z_axis /= np.linalg.norm(z_axis, axis=-1, keepdims=True)
@@ -112,9 +110,7 @@ def load_mhr_model(source_dir: Path, device: str):
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.MHRHand.from_file(
-        str(source_dir / "right_lod1.pth"), device=device
-    ).eval()
+    return module.MHRHand.from_file(str(source_dir / "right_lod1.pth"), device=device).eval()
 
 
 def calibrate_mhr_root_to_palm(model, capture: dict, device: str = "cpu") -> np.ndarray:
@@ -123,14 +119,10 @@ def calibrate_mhr_root_to_palm(model, capture: dict, device: str = "cpu") -> np.
         for key in ("pose_params", "scaling_params", "blend_params")
     ]
     params[0] = torch.zeros_like(params[0])
-    identity_pose = torch.tensor(
-        [[0, 0, 0, 0, 0, 0, 1]], dtype=torch.float32, device=device
-    )
+    identity_pose = torch.tensor([[0, 0, 0, 0, 0, 0, 1]], dtype=torch.float32, device=device)
     with torch.inference_mode(), torch.compiler.set_stance("force_eager"):
         _, joints = model(*params, identity_pose)
-    wrist, _, _ = skeleton_to_keypoints(
-        joints.cpu().numpy(), np.zeros((1, 3)), model.joint_names
-    )
+    wrist, _, _ = skeleton_to_keypoints(joints.cpu().numpy(), np.zeros((1, 3)), model.joint_names)
     root_from_palm = np.eye(4)
     root_from_palm[:3, :3] = Rotation.from_quat(wrist[0, [4, 5, 6, 3]]).as_matrix()
     return root_from_palm
@@ -169,9 +161,7 @@ def decode(
     hand_poses = transform @ selected["global_pose"]
     object_poses = transform @ objects["Ts_obj_to_world"][frame_indices]
     model = load_mhr_model(source_dir, device)
-    root_from_palm = calibrate_mhr_root_to_palm(
-        model, hand, device
-    )
+    root_from_palm = calibrate_mhr_root_to_palm(model, hand, device)
     palm_poses = hand_poses @ root_from_palm
     if not np.array_equal(model.faces.cpu().numpy(), hand["faces"]):
         raise ValueError("Capture topology does not match the supplied MHR checkpoint")
@@ -196,9 +186,7 @@ def decode(
             stop = min(start + batch_size, len(frame_indices))
             chunk = slice(start, stop)
             params = [
-                torch.as_tensor(
-                    selected[key][chunk], dtype=torch.float32, device=device
-                )
+                torch.as_tensor(selected[key][chunk], dtype=torch.float32, device=device)
                 for key in ("pose_params", "scaling_params", "blend_params")
             ]
             global_pose = np.concatenate(
@@ -216,9 +204,7 @@ def decode(
             hand_bounds.append(
                 torch.stack([vertices.amin(1), vertices.amax(1)], dim=1).cpu().numpy()
             )
-            preview_local = preview_frames[
-                (preview_frames >= start) & (preview_frames < stop)
-            ]
+            preview_local = preview_frames[(preview_frames >= start) & (preview_frames < stop)]
             if len(preview_local):
                 preview_vertices.append(vertices[preview_local - start].cpu().numpy())
             loguru.logger.info(f"Decoded MHR frames {stop}/{len(frame_indices)}")
@@ -341,9 +327,7 @@ def decode(
             for name in source_names
         },
     }
-    (output_dir.parent / "task_info.json").write_text(
-        json.dumps(task_info, indent=2) + "\n"
-    )
+    (output_dir.parent / "task_info.json").write_text(json.dumps(task_info, indent=2) + "\n")
     hand_bounds = np.concatenate(hand_bounds)
     report = {
         "frames": n_frames,
@@ -365,7 +349,5 @@ def decode(
         "object_mesh_extents_m": mesh.extents.tolist(),
         "mano_fitted": False,
     }
-    (output_dir / "conversion_report.json").write_text(
-        json.dumps(report, indent=2) + "\n"
-    )
+    (output_dir / "conversion_report.json").write_text(json.dumps(report, indent=2) + "\n")
     loguru.logger.info(f"Saved {n_frames} native MHR frames to {output_dir}")

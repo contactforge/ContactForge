@@ -43,8 +43,10 @@ def apply_model_position_limits(model, hand, control=None):
     for name, settings in position_limits(hand).items():
         joint = model.joint(name).id
         motors = [
-            aid for aid in range(model.nu)
-            if model.actuator_trntype[aid] == mujoco.mjtTrn.mjTRN_JOINT and model.actuator_trnid[aid, 0] == joint
+            aid
+            for aid in range(model.nu)
+            if model.actuator_trntype[aid] == mujoco.mjtTrn.mjTRN_JOINT
+            and model.actuator_trnid[aid, 0] == joint
         ]
         if len(motors) != 1:
             raise ValueError(f"{name}: expected one direct joint actuator")

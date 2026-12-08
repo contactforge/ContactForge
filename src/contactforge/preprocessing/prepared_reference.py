@@ -29,12 +29,14 @@ def velocities(model, qpos, frequency):
     objects = []
     for joint in np.flatnonzero(model.jnt_type == mujoco.mjtJoint.mjJNT_FREE):
         q, v = model.jnt_qposadr[joint], model.jnt_dofadr[joint]
-        matrices = Rotation.from_quat(qpos[:, [q+4, q+5, q+6, q+3]]).as_matrix()
-        segments[:, v+3:v+6] = np.einsum("tij,tj->ti", matrices[:-1], segments[:, v+3:v+6])
+        matrices = Rotation.from_quat(qpos[:, [q + 4, q + 5, q + 6, q + 3]]).as_matrix()
+        segments[:, v + 3 : v + 6] = np.einsum(
+            "tij,tj->ti", matrices[:-1], segments[:, v + 3 : v + 6]
+        )
         objects.append((v, matrices))
     value = np.concatenate((segments[:1], (segments[:-1] + segments[1:]) / 2, segments[-1:]))
     for v, matrices in objects:
-        value[:, v+3:v+6] = np.einsum("tji,tj->ti", matrices, value[:, v+3:v+6])
+        value[:, v + 3 : v + 6] = np.einsum("tji,tj->ti", matrices, value[:, v + 3 : v + 6])
     return value
 
 
@@ -42,6 +44,7 @@ def prepare(source, destination, rate, hand_path, keep_intermediates=False):
     source, destination = Path(source), Path(destination)
     if (source / "objects.json").is_file():
         from contactforge.preprocessing.multi_object import prepare as prepare_multiple
+
         return prepare_multiple(source, destination, rate, hand_path, keep_intermediates)
     hand = HandConfig.load(hand_path)
     from contactforge.tasks.symmetry import AxialSymmetry
@@ -54,20 +57,31 @@ def prepare(source, destination, rate, hand_path, keep_intermediates=False):
     source_manifest = json.loads((source / "manifest.json").read_text())
     native_ik = source_manifest.get("native_reference_ik") is True
     if native_ik and not source_manifest.get("ik_reference_hz") == source_hz == hz:
-        raise ValueError("IK was solved for another reference frequency; regenerate IK for this experiment")
+        raise ValueError(
+            "IK was solved for another reference frequency; regenerate IK for this experiment"
+        )
     if not (0 < source_hz <= hz and 0 < control_hz <= hz):
-        raise ValueError("Source and control rates must be positive and no greater than the canonical frequency")
+        raise ValueError(
+            "Source and control rates must be positive and no greater than the canonical frequency"
+        )
     solved_sparse = source_manifest.get("ik_solved_before_upsampling") is True
     if solved_sparse:
         if source_manifest.get("ik_reference_hz") != source_hz or control_hz != hz:
-            raise ValueError("IK was solved for another reference frequency; regenerate IK for this experiment")
+            raise ValueError(
+                "IK was solved for another reference frequency; regenerate IK for this experiment"
+            )
         from contactforge.preprocessing.ik_contract import validate_ik_package
+
         validate_ik_package(source, hand.values["name"])
 
     unchanged_reference = solved_sparse or source_hz == control_hz == hz
     sample_stride, output_stride = hz / (hz if solved_sparse else source_hz), round(hz / control_hz)
     exact_output_stride = output_stride >= 1 and output_stride * control_hz == hz
-    from contactforge.tasks.robot.joint_limits import apply_model_position_limits, apply_position_limits
+    from contactforge.tasks.robot.joint_limits import (
+        apply_model_position_limits,
+        apply_position_limits,
+    )
+
     model = mujoco.MjModel.from_xml_path(str(source / "scene.xml"))
     apply_model_position_limits(model, hand.values["name"])
     n, _ = hand.validate(model)
@@ -82,17 +96,23 @@ def prepare(source, destination, rate, hand_path, keep_intermediates=False):
         indices = np.arange(0, len(times), sample_stride)
         source_times = times[indices]
     else:
-        source_times = times[0] + np.arange(int(np.floor((times[-1]-times[0])*source_hz+1e-9))+1) / source_hz
-        indices = np.rint((source_times-times[0])*hz).astype(int).clip(0, len(times)-1)
+        source_times = (
+            times[0]
+            + np.arange(int(np.floor((times[-1] - times[0]) * source_hz + 1e-9)) + 1) / source_hz
+        )
+        indices = np.rint((source_times - times[0]) * hz).astype(int).clip(0, len(times) - 1)
     if len(source_times) < 2:
         raise ValueError("Reference is too short for the requested source frequency")
     if exact_output_stride:
         target_indices = np.arange(0, len(times), output_stride)
         target_times = times[target_indices]
     else:
-        target_times = times[0] + np.arange(int(np.floor((times[-1]-times[0])*control_hz+1e-9))+1) / control_hz
+        target_times = (
+            times[0]
+            + np.arange(int(np.floor((times[-1] - times[0]) * control_hz + 1e-9)) + 1) / control_hz
+        )
 
-        target_indices = np.rint((target_times-times[0])*hz).astype(int).clip(0, len(times)-1)
+        target_indices = np.rint((target_times - times[0]) * hz).astype(int).clip(0, len(times) - 1)
     if len(target_times) < 2:
         raise ValueError("Reference is too short for the requested control frequency")
 
@@ -103,12 +123,22 @@ def prepare(source, destination, rate, hand_path, keep_intermediates=False):
     signs = np.array(hand.values["wrist_angle_signs"])
     sequence = hand.values["wrist_euler"]
     if not exact_stride:
-        samples[:, 3:6] = np.unwrap(rotations(
-            Rotation.from_euler(sequence, original["qpos"][:, 3:6]*signs), times, source_times
-        ).as_euler(sequence), axis=0)*signs
-        samples[:, n+3:] = rotations(
-            Rotation.from_quat(original["qpos"][:, [n+4,n+5,n+6,n+3]]), times, source_times
-        ).as_quat()[:, [3,0,1,2]]
+        samples[:, 3:6] = (
+            np.unwrap(
+                rotations(
+                    Rotation.from_euler(sequence, original["qpos"][:, 3:6] * signs),
+                    times,
+                    source_times,
+                ).as_euler(sequence),
+                axis=0,
+            )
+            * signs
+        )
+        samples[:, n + 3 :] = rotations(
+            Rotation.from_quat(original["qpos"][:, [n + 4, n + 5, n + 6, n + 3]]),
+            times,
+            source_times,
+        ).as_quat()[:, [3, 0, 1, 2]]
     values = {
         key: value[target_indices] if value.ndim and len(value) == len(times) else value
         for key, value in original.items()
@@ -139,7 +169,9 @@ def prepare(source, destination, rate, hand_path, keep_intermediates=False):
             palm = sample_values(original["human_palm_pose"])
             if not exact_stride:
                 palm[:, :3, :3] = rotations(
-                    Rotation.from_matrix(original["human_palm_pose"][:, :3, :3]), times, source_times
+                    Rotation.from_matrix(original["human_palm_pose"][:, :3, :3]),
+                    times,
+                    source_times,
                 ).as_matrix()
             global_pose = np.tile(np.eye(4), (len(target_times), 1, 1))
             global_pose[:, :3, 3] = linear(palm[:, :3, 3], source_times, target_times)
@@ -154,9 +186,14 @@ def prepare(source, destination, rate, hand_path, keep_intermediates=False):
         frame_indices=original["frame_indices"][target_indices],
     )
 
-    shutil.copytree(source, destination, symlinks=False,
-                    ignore=None if keep_intermediates else shutil.ignore_patterns("_work"))
+    shutil.copytree(
+        source,
+        destination,
+        symlinks=False,
+        ignore=None if keep_intermediates else shutil.ignore_patterns("_work"),
+    )
     from contactforge.preprocessing.table_alignment import apply_reference_table
+
     if (source / 'table_alignment.json').is_file() or source_manifest.get('table_alignment'):
         apply_reference_table(destination)
 
@@ -207,6 +244,7 @@ def prepare(source, destination, rate, hand_path, keep_intermediates=False):
                 else:
                     labels[key] = value
         from contactforge.tasks.contact.state import DEFAULT_CUTOFF, add_contact_labels
+
         if 'distance' in labels:
             add_contact_labels(labels, float(labels.get('contact_cutoff_m', DEFAULT_CUTOFF)))
         np.savez_compressed(destination / (name + ".npz"), **labels)
@@ -230,7 +268,9 @@ def prepare(source, destination, rate, hand_path, keep_intermediates=False):
         record_hz=rate["record_hz"],
         frames=len(qpos),
         retained_frames=len(indices),
-        sampling_method="integer_decimation" if exact_stride and exact_output_stride else "uniform_time_linear_slerp",
+        sampling_method="integer_decimation"
+        if exact_stride and exact_output_stride
+        else "uniform_time_linear_slerp",
         canonical_hz=hz,
         source_sample_times_seconds=source_times.tolist(),
         tail_hold_seconds=float(max(0, target_times[-1] - source_times[-1])),
@@ -241,14 +281,20 @@ def prepare(source, destination, rate, hand_path, keep_intermediates=False):
         reference_sha256=hashlib.sha256((destination / "reference.npz").read_bytes()).hexdigest(),
     )
     if native_ik and unchanged_reference:
-        audit.update(sampling_method="human_downsample_fresh_native_ik",
-                     ik_reference_hz=hz, native_reference_ik=True)
+        audit.update(
+            sampling_method="human_downsample_fresh_native_ik",
+            ik_reference_hz=hz,
+            native_reference_ik=True,
+        )
     if solved_sparse:
-        audit.update(sampling_method="human_downsample_fresh_ik_upsample400",
-                     ik_reference_hz=source_hz, ik_solved_before_upsampling=True,
-                     retained_frames=source_manifest["ik_reference_frames"],
-                     source_sample_times_seconds=source_manifest["ik_reference_sample_times_seconds"],
-                     tail_hold_seconds=source_manifest["ik_frequency_audit"]["tail_hold_seconds"])
+        audit.update(
+            sampling_method="human_downsample_fresh_ik_upsample400",
+            ik_reference_hz=source_hz,
+            ik_solved_before_upsampling=True,
+            retained_frames=source_manifest["ik_reference_frames"],
+            source_sample_times_seconds=source_manifest["ik_reference_sample_times_seconds"],
+            tail_hold_seconds=source_manifest["ik_frequency_audit"]["tail_hold_seconds"],
+        )
     manifest_path = destination / "manifest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     manifest.update(
@@ -257,7 +303,7 @@ def prepare(source, destination, rate, hand_path, keep_intermediates=False):
         source_frame_stride=output_stride if exact_output_stride else None,
         reference_export_sha256=audit["reference_sha256"],
         source_sampling_hz=source_hz,
-        source_sampling_stride=hz/source_hz,
+        source_sampling_stride=hz / source_hz,
         source_retained_frames=audit["retained_frames"],
         upsampled_reference=source_hz < control_hz,
         original_source_frames=len(times),

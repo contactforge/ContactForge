@@ -111,9 +111,7 @@ class HandMotionLimits(nn.Module):
 
     def _stopping_velocity(self, distance):
         distance = distance.clamp(min=0)
-        dv = (
-            0.9 * self.command_acceleration * self.dt
-        )
+        dv = 0.9 * self.command_acceleration * self.dt
         count = torch.ceil((torch.sqrt(1 + 8 * distance / (dv * self.dt)) - 1) / 2).clamp(min=1)
         return distance / (count * self.dt) + dv * (count - 1) / 2
 
@@ -148,7 +146,6 @@ class HandMotionLimits(nn.Module):
             "hand_acceleration_limit": self.w_acceleration
             * torch.relu(acceleration - 1).square().sum(-1),
         }
-
 
     def audit_reference(self, qpos, qvel):
         q = qpos[:, 6 : self.num_joints]

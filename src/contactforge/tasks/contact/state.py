@@ -1,7 +1,10 @@
 import numpy as np
 
-NAMES = tuple(f'{finger}_{part}' for finger in ('thumb', 'index', 'middle', 'ring', 'pinky')
-              for part in ('1', '2', '3', 'null'))
+NAMES = tuple(
+    f'{finger}_{part}'
+    for finger in ('thumb', 'index', 'middle', 'ring', 'pinky')
+    for part in ('1', '2', '3', 'null')
+)
 CONTACT_DIM = len(NAMES)
 STATE_VERSION = 3
 DEFAULT_CUTOFF = 0.005

@@ -1,4 +1,5 @@
 """Joint temporal attention policy adapted from MetaCircleAI's Adam speedrun."""
+
 from contextlib import nullcontext
 
 import torch
@@ -27,8 +28,17 @@ class SwiGLU(nn.Module):
 
 
 class JointPolicy(nn.Module):
-    def __init__(self, obs_dim, goal_frame_dim, num_actions, hist=10, goal_frames=10,
-                 dim=192, heads=4, hidden=512):
+    def __init__(
+        self,
+        obs_dim,
+        goal_frame_dim,
+        num_actions,
+        hist=10,
+        goal_frames=10,
+        dim=192,
+        heads=4,
+        hidden=512,
+    ):
         super().__init__()
         self.hist, self.goal_frames = hist, goal_frames
         self.dim, self.heads = dim, heads
@@ -40,8 +50,12 @@ class JointPolicy(nn.Module):
         self.norm_h = nn.LayerNorm(dim, eps=1e-5)
         self.projections_r = nn.ModuleList([nn.Linear(dim, dim, bias=False) for _ in range(4)])
         self.projections_h = nn.ModuleList([nn.Linear(dim, dim, bias=False) for _ in range(4)])
-        self.register_buffer('position_r', position(torch.arange(1, goal_frames + 1), dim), persistent=False)
-        self.register_buffer('position_h', position(torch.arange(1 - hist, 1), dim), persistent=False)
+        self.register_buffer(
+            'position_r', position(torch.arange(1, goal_frames + 1), dim), persistent=False
+        )
+        self.register_buffer(
+            'position_h', position(torch.arange(1 - hist, 1), dim), persistent=False
+        )
         self.refine_r = SwiGLU(dim, hidden)
         self.refine_h = SwiGLU(dim, hidden)
         self.read = nn.Linear((hist + goal_frames) * dim, dim)
@@ -65,20 +79,26 @@ class JointPolicy(nn.Module):
         return reference, history, self.split(q), self.split(k), self.split(v)
 
     def decode(self, reference, history, attention):
-        attention = attention.transpose(1, 2).reshape(reference.shape[0], self.goal_frames + self.hist, self.dim)
-        reference = self.refine_r(reference + self.projections_r[3](attention[:, :self.goal_frames]))
-        history = self.refine_h(history + self.projections_h[3](attention[:, self.goal_frames:]))
+        attention = attention.transpose(1, 2).reshape(
+            reference.shape[0], self.goal_frames + self.hist, self.dim
+        )
+        reference = self.refine_r(
+            reference + self.projections_r[3](attention[:, : self.goal_frames])
+        )
+        history = self.refine_h(history + self.projections_h[3](attention[:, self.goal_frames :]))
         readout = torch.cat((history.flatten(1), reference.flatten(1)), -1)
         return self.action(F.silu(self.read(readout)))
 
     def _forward(self, obs_hist, goal):
         reference, history, q, k, v = self.encode(obs_hist, goal)
-        attention = F.scaled_dot_product_attention(q, k, v, dropout_p=0.)
+        attention = F.scaled_dot_product_attention(q, k, v, dropout_p=0.0)
         return self.decode(reference, history, attention)
 
     def forward(self, obs_hist, goal):
-        context = (torch.autocast(obs_hist.device.type, dtype=models.AMP_DTYPE)
-                   if models.AMP_DTYPE is not None and obs_hist.device.type in ('cuda', 'mps')
-                   else nullcontext())
+        context = (
+            torch.autocast(obs_hist.device.type, dtype=models.AMP_DTYPE)
+            if models.AMP_DTYPE is not None and obs_hist.device.type in ('cuda', 'mps')
+            else nullcontext()
+        )
         with context:
             return self._forward(obs_hist, goal).float()

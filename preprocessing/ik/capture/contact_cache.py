@@ -21,16 +21,25 @@ def source_signature(raw):
     objects = sorted((raw / 'object_pose').glob('*.npz'))
     if len(objects) != 1:
         raise ValueError(f'Expected one object pose archive: {raw}')
-    inputs = [raw / 'hand_reconstruction/right_hand.npz', objects[0],
-              objects[0].with_suffix('.glb'), resolve_symmetries(raw, objects[0].stem)]
+    inputs = [
+        raw / 'hand_reconstruction/right_hand.npz',
+        objects[0],
+        objects[0].with_suffix('.glb'),
+        resolve_symmetries(raw, objects[0].stem),
+    ]
     from contactforge.preprocessing import table_alignment
+
     table_path = raw / 'table_alignment.json'
     if table_path.is_file():
         inputs.append(table_path)
-    inputs += [ROOT / 'assets/mhr' / name for name in
-               ('mhr_hand.py', 'right_lod1.pth', 'right_lod1_joint_semantic_labels.pth')]
-    sources = [Path(__file__).with_name(name) for name in
-               ('contacts.py', 'mhr.py', 'prepare.py', 'contact_cache.py')]
+    inputs += [
+        ROOT / 'assets/mhr' / name
+        for name in ('mhr_hand.py', 'right_lod1.pth', 'right_lod1_joint_semantic_labels.pth')
+    ]
+    sources = [
+        Path(__file__).with_name(name)
+        for name in ('contacts.py', 'mhr.py', 'prepare.py', 'contact_cache.py')
+    ]
     sources.append(Path(table_alignment.__file__))
     return dict(
         inputs={str(p): [p.stat().st_size, p.stat().st_mtime_ns] for p in inputs},
@@ -49,12 +58,16 @@ def matches(path, signature):
 def refresh_strengths(path, cutoff):
     path = Path(path)
     with np.load(path, allow_pickle=False) as archive:
-        if ('contact_strength' in archive and 'segment15_contact_strength' in archive
-                and float(archive['contact_cutoff_m']) == cutoff):
+        if (
+            'contact_strength' in archive
+            and 'segment15_contact_strength' in archive
+            and float(archive['contact_cutoff_m']) == cutoff
+        ):
             return
         values = dict(archive)
     add_contact_labels(values, cutoff)
     from contactforge.tasks.contact.state import contact_strength
+
     values['segment15_contact_strength'] = contact_strength(values['segment15_distance'], cutoff)
     metadata = json.loads(str(values['metadata']))
     metadata.update(format_version=2, contact_encoding='clip(1-distance/contact_cutoff_m, 0, 1)')
@@ -78,11 +91,18 @@ def save_contacts(human, path, signature, metadata, cutoff=DEFAULT_CUTOFF):
                     continue
                 values[prefix + key] = value
     frames = values['frame_indices']
-    info = dict(format_version=2, signature=signature, frequency=400, frames=len(frames),
-                first_frame=int(frames[0]), last_frame=int(frames[-1]),
-                coordinate_frame='world_alignment(z_offset) applied to capture coordinates',
-                distance_units='metres', contact_encoding='clip(1-distance/contact_cutoff_m, 0, 1)',
-                z_offset=metadata['z_offset'])
+    info = dict(
+        format_version=2,
+        signature=signature,
+        frequency=400,
+        frames=len(frames),
+        first_frame=int(frames[0]),
+        last_frame=int(frames[-1]),
+        coordinate_frame='world_alignment(z_offset) applied to capture coordinates',
+        distance_units='metres',
+        contact_encoding='clip(1-distance/contact_cutoff_m, 0, 1)',
+        z_offset=metadata['z_offset'],
+    )
     values['frequency'] = np.array(400.0)
     values['metadata'] = np.array(json.dumps(info, ensure_ascii=False))
     temporary = path.with_suffix('.tmp.npz')

@@ -12,14 +12,25 @@ def _set_requires_grad(module: torch.nn.Module, enabled: bool) -> None:
 
 def policy_objective(learner, start, imagined):
     batch_size = len(start["f"])
-    (initial_state, normalized_context, initial_goal, states, actions,
-     previous_actions, all_frames, goals) = imagined
+    (
+        initial_state,
+        normalized_context,
+        initial_goal,
+        states,
+        actions,
+        previous_actions,
+        all_frames,
+        goals,
+    ) = imagined
     state, frames, goal = states[-1], all_frames[-1], goals[-1]
 
     def flatten(parts: list[torch.Tensor]) -> torch.Tensor:
         return torch.stack(parts).flatten(0, 1)
 
-    all_states = cast(State, tuple(flatten([item[index] for item in states]) for index in range(len(initial_state))))
+    all_states = cast(
+        State,
+        tuple(flatten([item[index] for item in states]) for index in range(len(initial_state))),
+    )
     previous_states = cast(
         State,
         tuple(
@@ -95,9 +106,11 @@ def _sample_valid_starts(
 ) -> tuple[dict[str, torch.Tensor], dict[str, torch.Tensor]]:
     if getattr(learner, 'reference_policy_warmup', False):
         from contactforge.learners.reference_warmup import reference_starts
+
         return reference_starts(learner, batch_size)
     if hasattr(learner.buffer, 'pool'):
         from contactforge.learners.policy_starts import mixed_starts
+
         return mixed_starts(learner, batch_size)
     starts = []
     histories = []

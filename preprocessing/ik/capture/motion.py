@@ -3,6 +3,7 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 
+
 def export_mhr_motion(human_dir, output):
     config_path = Path(__file__).resolve().parents[2] / "configs/ik/human/mhr.json"
     config = json.loads(config_path.read_text())
@@ -11,9 +12,7 @@ def export_mhr_motion(human_dir, output):
     native = np.load(human_dir / "mhr_native.npz")
     raw = np.load(human_dir / "trajectory_keypoints.npz")
     palm = np.repeat(np.eye(4)[None], len(native["frame_indices"]), axis=0)
-    palm[:, :3, :3] = Rotation.from_quat(
-        raw[config["palm_pose_key"]][:, [4, 5, 6, 3]]
-    ).as_matrix()
+    palm[:, :3, :3] = Rotation.from_quat(raw[config["palm_pose_key"]][:, [4, 5, 6, 3]]).as_matrix()
     palm[:, :3, 3] = raw[config["palm_pose_key"]][:, :3]
     local = np.einsum(
         "tji,tkj->tki",

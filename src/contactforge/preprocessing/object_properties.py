@@ -14,7 +14,7 @@ def object_mass(raw, override=None):
         if sidecar.is_file():
             value = float(json.loads(sidecar.read_text())['mass_kg'])
         elif objects[0].stem in ('red_pen', 'blue_pen', 'legacy_pen'):
-            value = .041
+            value = 0.041
         else:
             raise ValueError(f'Supply {sidecar.name} or ik.object_mass_kg')
     if not math.isfinite(value) or value <= 0:

@@ -21,7 +21,9 @@ def discover_motions(directory, exclude=None):
 
     visit(directory)
     if not found:
-        raise ValueError(f'No trajectory packages in {directory}; each trajectory needs reference.npz from IK/preparation')
+        raise ValueError(
+            f'No trajectory packages in {directory}; each trajectory needs reference.npz from IK/preparation'
+        )
     return found
 
 
@@ -29,12 +31,23 @@ def load_motions(source, sequences=None):
     source = Path(source).expanduser().resolve()
     if source.is_file():
         motions = json.loads(source.read_text())['motions']
-        motions = [dict(item, path=str((source.parent / Path(item['path']).expanduser()).resolve()),
-                        canonical=str((source.parent / Path(item.get('canonical', item['path'])).expanduser()).resolve()))
-                   for item in motions]
+        motions = [
+            dict(
+                item,
+                path=str((source.parent / Path(item['path']).expanduser()).resolve()),
+                canonical=str(
+                    (
+                        source.parent / Path(item.get('canonical', item['path'])).expanduser()
+                    ).resolve()
+                ),
+            )
+            for item in motions
+        ]
     else:
-        motions = [dict(name=name, path=str(path), canonical=str(path))
-                   for name, path in discover_motions(source)]
+        motions = [
+            dict(name=name, path=str(path), canonical=str(path))
+            for name, path in discover_motions(source)
+        ]
     if not motions or len({item['name'] for item in motions}) != len(motions):
         raise ValueError('Dataset must contain unique sequence names')
     if sequences is not None:

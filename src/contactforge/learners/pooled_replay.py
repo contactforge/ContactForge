@@ -5,16 +5,31 @@ from contactforge.replay_buffer import _make_fields, split_distances, join_dista
 
 
 class GPUReplayPool:
-    def __init__(self, capacity, page_steps, device, *, num_joints, context_dim,
-                 num_actions=None, num_objects=1, replace_fraction=.25,
-                 min_pages=64, seed=0, contact_dim=20, distance_dtype=None):
+    def __init__(
+        self,
+        capacity,
+        page_steps,
+        device,
+        *,
+        num_joints,
+        context_dim,
+        num_actions=None,
+        num_objects=1,
+        replace_fraction=0.25,
+        min_pages=64,
+        seed=0,
+        contact_dim=20,
+        distance_dtype=None,
+    ):
         if capacity < 1 or page_steps < 1 or not 0 < replace_fraction <= 1:
             raise ValueError('Invalid shared replay capacity or refresh fraction')
         self.capacity, self.page_steps = capacity, page_steps
         self.device = torch.device(device)
         self.replace_fraction, self.min_pages = replace_fraction, min_pages
         self.rng = np.random.default_rng(seed)
-        self.fields = _make_fields(num_joints, context_dim, num_actions, num_objects, contact_dim, distance_dtype)
+        self.fields = _make_fields(
+            num_joints, context_dim, num_actions, num_objects, contact_dim, distance_dtype
+        )
         self.data = {}
         for key, (width, dtype) in self.fields.items():
             if key in ('s1', 'd1'):
@@ -56,7 +71,7 @@ class GPUReplayPool:
 
     def slots(self, sequence):
         if sequence not in self.slot_cache:
-            self.slot_cache[sequence] = np.flatnonzero(self.owner[:self.used] == sequence)
+            self.slot_cache[sequence] = np.flatnonzero(self.owner[: self.used] == sequence)
         return self.slot_cache[sequence]
 
     def _begin_refresh(self):
@@ -66,7 +81,11 @@ class GPUReplayPool:
 
             slots = slots[~self.active[slots] & (self.length[slots] > 0)]
             if len(slots):
-                newest = slots[np.argsort(self.generation[slots])[-self.min_pages:]] if self.min_pages else []
+                newest = (
+                    slots[np.argsort(self.generation[slots])[-self.min_pages :]]
+                    if self.min_pages
+                    else []
+                )
                 protected[newest] = True
         eligible = np.flatnonzero(~protected & (self.owner >= 0))
         if len(eligible) < self.refresh_target:
@@ -88,7 +107,7 @@ class GPUReplayPool:
             if self.refresh_position == len(self.refresh_slots):
                 self._begin_refresh()
             take = min(count, len(self.refresh_slots) - self.refresh_position)
-            slots = self.refresh_slots[self.refresh_position:self.refresh_position + take]
+            slots = self.refresh_slots[self.refresh_position : self.refresh_position + take]
             result.append(slots.copy())
             replaced.append(slots.copy())
             self.active[slots] = True
@@ -110,7 +129,9 @@ class GPUReplayPool:
             slots = self._allocate(len(empty))
             old_owners = self.owner[slots].copy()
             previous = view.tail[empty]
-            valid = (previous >= 0) & (self.generation[previous.clip(0)] == view.tail_generation[empty])
+            valid = (previous >= 0) & (
+                self.generation[previous.clip(0)] == view.tail_generation[empty]
+            )
             previous = np.where(valid, previous, -1)
 
             valid &= ~np.isin(previous, slots)
@@ -122,7 +143,9 @@ class GPUReplayPool:
             self.owner[slots], self.environment[slots] = view.sequence_id, empty
             self.length[slots], self.active[slots], self.terminal[slots] = 0, True, False
             self.following[slots] = -1
-            self.first_episode_step[slots] = transition['ep_step'][torch.as_tensor(empty, device=self.device)].cpu().numpy()
+            self.first_episode_step[slots] = (
+                transition['ep_step'][torch.as_tensor(empty, device=self.device)].cpu().numpy()
+            )
             self.following[previous[valid]] = slots[valid]
             self.following_generation[previous[valid]] = self.generation[slots[valid]]
             view.current[empty] = slots
@@ -169,7 +192,9 @@ class GPUReplayPool:
                 break
             crossing = offsets == 0
             previous = self.previous[slots]
-            linked = (previous >= 0) & (self.generation[previous.clip(0)] == self.previous_generation[slots])
+            linked = (previous >= 0) & (
+                self.generation[previous.clip(0)] == self.previous_generation[slots]
+            )
             padding = crossing & ~linked & (self.first_episode_step[slots] == 0) & pad_episode
             valid &= ~(crossing & ~linked & ~padding)
             move = crossing & linked
@@ -190,7 +215,9 @@ class GPUReplayPool:
             at_end = offsets + 1 == self.length[slots]
             alive &= ~(at_end & self.terminal[slots])
             following = self.following[slots]
-            linked = (following >= 0) & (self.generation[following.clip(0)] == self.following_generation[slots])
+            linked = (following >= 0) & (
+                self.generation[following.clip(0)] == self.following_generation[slots]
+            )
             valid &= ~(alive & at_end & ~linked)
             move = alive & at_end & linked
             offsets = np.where(move, 0, np.where(alive & ~at_end, offsets + 1, offsets))
@@ -213,8 +240,10 @@ class GPUReplayPool:
             masks.append(m[selected])
             remaining -= len(selected)
             if not remaining:
-                return tuple(torch.as_tensor(np.concatenate(x), device=self.device)
-                             for x in (pages, positions, masks))
+                return tuple(
+                    torch.as_tensor(np.concatenate(x), device=self.device)
+                    for x in (pages, positions, masks)
+                )
         raise RuntimeError('Collect more data: no sufficient contiguous replay windows')
 
     def sample_windows(self, sequence, count, steps):
@@ -236,14 +265,27 @@ class GPUReplayPool:
         return {k: value[:, -1] for k, value in history.items()}, history
 
     def report(self):
-        return dict(capacity_pages=self.capacity, page_steps=self.page_steps,
-                    capacity_transitions=self.capacity * self.page_steps,
-                    payload_gib=self.payload_bytes / 2**30, used_pages=self.used,
-                    valid_transitions=int(self.length.sum()), written_transitions=self.written_transitions,
-                    replaced_pages=self.replaced_pages, refresh_cycles=self.refresh_cycles,
-                    refresh_target_pages=self.refresh_target, refresh_progress_pages=self.refresh_position,
-                    sequences=[dict(sequence=v.sequence_id, pages=len(self.slots(v.sequence_id)),
-                                    transitions=int(self.length[self.slots(v.sequence_id)].sum())) for v in self.views])
+        return dict(
+            capacity_pages=self.capacity,
+            page_steps=self.page_steps,
+            capacity_transitions=self.capacity * self.page_steps,
+            payload_gib=self.payload_bytes / 2**30,
+            used_pages=self.used,
+            valid_transitions=int(self.length.sum()),
+            written_transitions=self.written_transitions,
+            replaced_pages=self.replaced_pages,
+            refresh_cycles=self.refresh_cycles,
+            refresh_target_pages=self.refresh_target,
+            refresh_progress_pages=self.refresh_position,
+            sequences=[
+                dict(
+                    sequence=v.sequence_id,
+                    pages=len(self.slots(v.sequence_id)),
+                    transitions=int(self.length[self.slots(v.sequence_id)].sum()),
+                )
+                for v in self.views
+            ],
+        )
 
 
 class SequenceReplay:

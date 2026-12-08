@@ -97,7 +97,11 @@ def so3_exp(vector: torch.Tensor) -> torch.Tensor:
     b = torch.where(small, 0.5 - theta2 / 24, (1 - torch.cos(theta)) / (theta2 + 1e-12))
     skew_matrix = skew(vector)
     eye = torch.eye(3, device=vector.device, dtype=vector.dtype).expand(skew_matrix.shape)
-    return eye + a[..., None] * skew_matrix + b[..., None] * (geometry_matmul(skew_matrix, skew_matrix))
+    return (
+        eye
+        + a[..., None] * skew_matrix
+        + b[..., None] * (geometry_matmul(skew_matrix, skew_matrix))
+    )
 
 
 def quat_to_rotvec(q: torch.Tensor) -> torch.Tensor:
@@ -154,7 +158,9 @@ def flatten_state(state: State) -> torch.Tensor:
     if position.ndim == joint_pos.ndim + 1:
         objects = torch.cat((position, mat_to_quat(rotation), lin_vel, ang_vel), -1).flatten(-2)
         return torch.cat((objects, joint_pos, joint_vel, contact), -1)
-    return torch.cat((position, mat_to_quat(rotation), lin_vel, ang_vel, joint_pos, joint_vel, contact), -1)
+    return torch.cat(
+        (position, mat_to_quat(rotation), lin_vel, ang_vel, joint_pos, joint_vel, contact), -1
+    )
 
 
 def unflatten_state(value: torch.Tensor, num_objects=1, contact_dim=CONTACT_DIM) -> State:
@@ -162,9 +168,15 @@ def unflatten_state(value: torch.Tensor, num_objects=1, contact_dim=CONTACT_DIM)
         n = (value.shape[-1] - (13 + contact_dim) * num_objects) // 2
         end = 13 * num_objects
         objects = value[..., :end].reshape(*value.shape[:-1], num_objects, 13)
-        return (objects[..., :3], quat_to_mat(objects[..., 3:7]), objects[..., 7:10],
-                objects[..., 10:13], value[..., end:end + n], value[..., end + n:end + 2*n],
-                value[..., end + 2*n:])
+        return (
+            objects[..., :3],
+            quat_to_mat(objects[..., 3:7]),
+            objects[..., 7:10],
+            objects[..., 10:13],
+            value[..., end : end + n],
+            value[..., end + n : end + 2 * n],
+            value[..., end + 2 * n :],
+        )
     num_joints = (value.shape[-1] - 13 - contact_dim) // 2
     joint_end = 13 + num_joints
     return (
@@ -173,8 +185,8 @@ def unflatten_state(value: torch.Tensor, num_objects=1, contact_dim=CONTACT_DIM)
         value[..., 7:10],
         value[..., 10:13],
         value[..., 13:joint_end],
-        value[..., joint_end:joint_end + num_joints],
-        value[..., joint_end + num_joints:],
+        value[..., joint_end : joint_end + num_joints],
+        value[..., joint_end + num_joints :],
     )
 
 

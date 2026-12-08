@@ -45,7 +45,9 @@ class HandConfig:
             adapter[key] = deepcopy(self.values[key])
         for name, finger in adapter['fingers'].items():
             finger['joints'] = list(self.values['fingers'][name]['joints'])
-            finger['points'].append(dict(kind='site', name=self.values['fingers'][name]['tip_site']))
+            finger['points'].append(
+                dict(kind='site', name=self.values['fingers'][name]['tip_site'])
+            )
         return adapter
 
     def apply_wrist_limits(self, model):
@@ -55,7 +57,9 @@ class HandConfig:
             joint = model.joint(int(model.actuator_trnid[actuator, 0])).name
             if joint in self.values['wrist_joints']:
                 index = self.values['wrist_joints'].index(joint)
-                limit = self.values['control']['wrist_force_limit' if index < 3 else 'wrist_torque_limit']
+                limit = self.values['control'][
+                    'wrist_force_limit' if index < 3 else 'wrist_torque_limit'
+                ]
                 model.actuator_forcelimited[actuator] = True
                 model.actuator_forcerange[actuator] = [-limit, limit]
         return model
@@ -65,14 +69,15 @@ class HandConfig:
             joint = motor.get('joint')
             if joint in self.values['wrist_joints']:
                 index = self.values['wrist_joints'].index(joint)
-                limit = self.values['control']['wrist_force_limit' if index < 3 else 'wrist_torque_limit']
+                limit = self.values['control'][
+                    'wrist_force_limit' if index < 3 else 'wrist_torque_limit'
+                ]
                 motor.set('forcelimited', 'true')
                 motor.set('forcerange', f'{-limit} {limit}')
 
     @property
     def finger_names(self):
         return tuple(self.values["fingers"])
-
 
     def validate(self, model):
         n = hand_joint_count(model)
@@ -81,7 +86,7 @@ class HandConfig:
         assert model.jnt_qposadr[obj] == n and model.jnt_dofadr[obj] == n
         k = model.njnt - n
         assert np.all(model.jnt_type[n:] == mujoco.mjtJoint.mjJNT_FREE)
-        assert model.nv == n + 6*k and model.nq == n + 7*k
+        assert model.nv == n + 6 * k and model.nq == n + 7 * k
         assert np.all(np.isin(model.jnt_type[:n], [2, 3]))
         assert np.array_equal(model.jnt_qposadr[:n], np.arange(n))
         assert np.array_equal(model.jnt_dofadr[:n], np.arange(n))

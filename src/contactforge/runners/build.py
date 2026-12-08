@@ -15,11 +15,17 @@ def make_learner(plan, output, shared_learner=None, warp_pool=None):
     if runtime["device"] == "cpu":
         torch.set_num_threads(4)
     torch.manual_seed(cfg.seed)
-    action_reference = (plan.get('action_reference') if shared_learner is None
-                        else shared_learner.mdp.control.default_q.cpu().tolist())
+    action_reference = (
+        plan.get('action_reference')
+        if shared_learner is None
+        else shared_learner.mdp.control.default_q.cpu().tolist()
+    )
     if plan.get('checkpoint'):
         from contactforge.tasks.robot.control import checkpoint_action_reference
-        action_reference = checkpoint_action_reference(torch.load(plan['checkpoint'], map_location='cpu', weights_only=True))
+
+        action_reference = checkpoint_action_reference(
+            torch.load(plan['checkpoint'], map_location='cpu', weights_only=True)
+        )
     env = MotionTrackingEnv(
         plan["data_dir"],
         runtime["num_envs"],
@@ -41,18 +47,21 @@ def make_learner(plan, output, shared_learner=None, warp_pool=None):
         evaluation_settings=plan.get("evaluation"),
         warp_pool=warp_pool,
         bound_ccd_workspace=cfg.bound_ccd_workspace,
-        shared_warp_env=(shared_learner.env if shared_learner is not None
-                         and runtime['backend'] == 'warp' else None),
+        shared_warp_env=(
+            shared_learner.env
+            if shared_learner is not None and runtime['backend'] == 'warp'
+            else None
+        ),
     )
     if env.mdp.motion_limits is not None:
         if (cfg.hist - 1) * cfg.hist_stride + 1 < 2:
             raise ValueError("Motion limiting requires at least two consecutive observations")
-    learner = SequenceLearner(env, cfg, output, backend=runtime["backend"],
-                               shared_learner=shared_learner)
+    learner = SequenceLearner(
+        env, cfg, output, backend=runtime["backend"], shared_learner=shared_learner
+    )
     learner.saving = plan.get("saving", {}).get("training", {})
     if env.mdp.evaluation_state is not None:
         from contactforge.runners.training_evaluation import TrainingEvaluator
+
         learner.training_evaluator = TrainingEvaluator(plan, output)
     return learner
-
-

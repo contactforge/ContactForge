@@ -28,9 +28,7 @@ class BoundedIK:
             method="SLSQP",
             bounds=Bounds(lower, upper),
             constraints=[
-                LinearConstraint(
-                    self.control, self.ctrl_bounds[:, 0], self.ctrl_bounds[:, 1]
-                )
+                LinearConstraint(self.control, self.ctrl_bounds[:, 0], self.ctrl_bounds[:, 1])
             ],
             options={"maxiter": 60, "ftol": 1e-12},
         )
@@ -60,15 +58,12 @@ class BoundedIK:
         best = None
         trace = []
         for iteration in range(self.options.bounded_iterations):
-            residual, jac, cj, cl, metrics = self.terms(
-                data, targets, contact, previous
-            )
+            residual, jac, cj, cl, metrics = self.terms(data, targets, contact, previous)
             key = (
                 not metrics["passed"],
                 max(
                     0.0,
-                    metrics["penetration_m"]
-                    - self.options.penetration_tolerance,
+                    metrics["penetration_m"] - self.options.penetration_tolerance,
                 )
                 if not metrics["passed"]
                 else 0.0,
@@ -88,13 +83,9 @@ class BoundedIK:
                     0.5 * dx @ hessian @ dx + gradient @ dx
                 ),
                 np.zeros(len(x)),
-                jac=lambda dx, hessian=hessian, gradient=gradient: (
-                    hessian @ dx + gradient
-                ),
+                jac=lambda dx, hessian=hessian, gradient=gradient: hessian @ dx + gradient,
                 method="SLSQP",
-                bounds=Bounds(
-                    np.maximum(lower - x, -self.step), np.minimum(upper - x, self.step)
-                ),
+                bounds=Bounds(np.maximum(lower - x, -self.step), np.minimum(upper - x, self.step)),
                 constraints=constraints,
                 options={"maxiter": 40, "ftol": 1e-9},
             )
@@ -106,9 +97,7 @@ class BoundedIK:
                         0.5 * dz @ hessian @ dz + gradient @ dz
                     ),
                     np.zeros(len(x)),
-                    jac=lambda dz, hessian=hessian, gradient=gradient: (
-                        hessian @ dz + gradient
-                    ),
+                    jac=lambda dz, hessian=hessian, gradient=gradient: hessian @ dz + gradient,
                     method="SLSQP",
                     bounds=Bounds(
                         np.maximum(lower - x, -self.step),
@@ -126,8 +115,7 @@ class BoundedIK:
                 + 1e7
                 * max(
                     0.0,
-                    metrics["penetration_m"]
-                    - self.options.penetration_tolerance,
+                    metrics["penetration_m"] - self.options.penetration_tolerance,
                 )
                 ** 2
             )
@@ -139,8 +127,7 @@ class BoundedIK:
                     + 1e7
                     * max(
                         0.0,
-                        trial["penetration_m"]
-                        - self.options.penetration_tolerance,
+                        trial["penetration_m"] - self.options.penetration_tolerance,
                     )
                     ** 2
                 )

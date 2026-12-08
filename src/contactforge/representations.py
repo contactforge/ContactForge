@@ -18,6 +18,7 @@ def from_mujoco(qpos: torch.Tensor, qvel: torch.Tensor, contact=None) -> State:
         qpos.new_zeros((*qpos.shape[:-1], CONTACT_DIM)) if contact is None else contact,
     )
 
+
 def relative_state(state: State, origin: torch.Tensor) -> State:
     p, r, v, w, q, qd, contact = state
     return (p - origin, r, v, w, torch.cat((q[..., :3] - origin, q[..., 3:]), -1), qd, contact)
