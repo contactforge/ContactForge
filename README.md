@@ -136,10 +136,12 @@ DexHOI data, model assets, and third-party implementations are subject to their 
 ## Citation
 
 ```bibtex
-@misc{liang_contactforge,
-  title  = {ContactForge: Amortizing Dexterous Skill Learning via a Shared Contact-Centric World Model},
-  author = {Liang, Lifang and Cui, Leiyao and Ruan, Lecheng and Zhao, Zihang},
-  note   = {Manuscript},
-  url    = {https://contactforge.github.io/}
+@misc{liang2026contactforge,
+  title         = {ContactForge: Amortizing Dexterous Skill Learning via a Shared Contact-Centric World Model},
+  author        = {Liang, Lifang and Cui, Leiyao and Ruan, Lecheng and Zhao, Zihang},
+  year          = {2026},
+  eprint        = {2612.11705},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2612.11705}
 }
 ```
