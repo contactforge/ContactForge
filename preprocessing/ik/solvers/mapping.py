@@ -30,23 +30,36 @@ def map_local_chain(human_chain, robot_chain, mode="bone_lengths"):
     raise ValueError(f"Unknown retargeting mode: {mode}")
 
 
-def map_pen_relative(human_local, palm_pose, object_pose, robot_chain_local, human_from_robot):
-    human_lengths = np.median(np.linalg.norm(np.diff(human_local, axis=2), axis=-1), axis=0)
+def map_pen_relative(
+    human_local, palm_pose, object_pose, robot_chain_local, human_from_robot
+):
+    human_lengths = np.median(
+        np.linalg.norm(np.diff(human_local, axis=2), axis=-1), axis=0
+    )
     robot_lengths = np.linalg.norm(np.diff(robot_chain_local, axis=1), axis=-1)
     ratios = robot_lengths.sum(-1) / human_lengths.sum(-1)
     scale = float(np.median(ratios))
     rotation = palm_pose[:, :3, :3]
     origin = palm_pose[:, :3, 3]
-    human_world = np.einsum("tij,tfkj->tfki", rotation, human_local) + origin[:, None, None]
+    human_world = (
+        np.einsum("tij,tfkj->tfki", rotation, human_local) + origin[:, None, None]
+    )
     pen_rotation = Rotation.from_quat(object_pose[:, [4, 5, 6, 3]]).as_matrix()
     pen_origin = object_pose[:, :3]
-    in_pen = np.einsum("tji,tfkj->tfki", pen_rotation, human_world - pen_origin[:, None, None])
+    in_pen = np.einsum(
+        "tji,tfkj->tfki", pen_rotation, human_world - pen_origin[:, None, None]
+    )
     anchor = in_pen[:, :, -1:]
     mapped_pen = anchor + scale * (in_pen - anchor)
-    mapped_world = np.einsum("tij,tfkj->tfki", pen_rotation, mapped_pen) + pen_origin[:, None, None]
+    mapped_world = (
+        np.einsum("tij,tfkj->tfki", pen_rotation, mapped_pen)
+        + pen_origin[:, None, None]
+    )
 
     root_rotation = rotation @ human_from_robot[:3, :3]
-    calibrated_origin = origin + np.einsum("tij,j->ti", rotation, human_from_robot[:3, 3])
+    calibrated_origin = origin + np.einsum(
+        "tij,j->ti", rotation, human_from_robot[:3, 3]
+    )
     desired_roots = mapped_world[:, :, 0]
     root_offsets = np.einsum("tij,fj->tfi", root_rotation, robot_chain_local[:, 0])
     root_origin = (desired_roots - root_offsets).mean(axis=1)
@@ -89,12 +102,12 @@ def robot_targets(motion, model, adapter):
         robot = np.array([point_position(model, data, p) for p in chain["points"]])
         robot = (robot - origin) @ rotation
         human = human_local[:, [names.index(n) for n in chain["human_points"]]]
-        target = map_local_chain(
-            human, robot, adapter.get("retargeting", {}).get("scale_mode", "bone_lengths")
-        )
+        target = map_local_chain(human, robot, adapter.get("retargeting", {}).get("scale_mode", "bone_lengths"))
         mapped.append(target)
         source.append(human)
-        human_lengths = np.median(np.linalg.norm(np.diff(human, axis=1), axis=-1), axis=0)
+        human_lengths = np.median(
+            np.linalg.norm(np.diff(human, axis=1), axis=-1), axis=0
+        )
         robot_lengths = np.linalg.norm(np.diff(robot, axis=0), axis=-1)
         geometry[finger] = dict(
             root_local=robot[0].tolist(),
@@ -128,19 +141,20 @@ def prescribed_wrist(model, adapter, poses):
         data.qpos[qadr] = q
         mujoco.mj_kinematics(model, data)
         np.testing.assert_allclose(data.site_xpos[site], pose[:3, 3], atol=1e-7)
-        np.testing.assert_allclose(data.site_xmat[site].reshape(3, 3), pose[:3, :3], atol=1e-7)
-    if np.any(values < model.jnt_range[joints, 0]) or np.any(values > model.jnt_range[joints, 1]):
+        np.testing.assert_allclose(
+            data.site_xmat[site].reshape(3, 3), pose[:3, :3], atol=1e-7
+        )
+    if np.any(values < model.jnt_range[joints, 0]) or np.any(
+        values > model.jnt_range[joints, 1]
+    ):
         raise ValueError("Prescribed wrist lies outside the model's coordinate range")
     return qadr, values
 
 
 def validate_mapping(motion, model, adapter):
     policy = adapter.get("retargeting", {})
-    for key, required in (
-        ("scale_mode", "bone_lengths"),
-        ("palm_constraint", "prescribed"),
-        ("optimization_frame", "palm_local"),
-    ):
+    for key, required in (("scale_mode", "bone_lengths"), ("palm_constraint", "prescribed"),
+                          ("optimization_frame", "palm_local")):
         if policy.get(key, required) != required:
             raise ValueError(f"Unsupported {key}: this pipeline requires {required}")
     calibration = np.asarray(adapter["human_palm_from_robot_palm"], dtype=float)
@@ -159,11 +173,8 @@ def validate_mapping(motion, model, adapter):
     if not np.isfinite(palms).all() or not np.isfinite(points).all():
         raise ValueError("Human motion contains non-finite poses or keypoints")
     np.testing.assert_allclose(palms[:, 3], np.tile([0, 0, 0, 1], (len(palms), 1)), atol=1e-8)
-    np.testing.assert_allclose(
-        np.swapaxes(palms[:, :3, :3], 1, 2) @ palms[:, :3, :3],
-        np.tile(np.eye(3), (len(palms), 1, 1)),
-        atol=1e-6,
-    )
+    np.testing.assert_allclose(np.swapaxes(palms[:, :3, :3], 1, 2) @ palms[:, :3, :3],
+                               np.tile(np.eye(3), (len(palms), 1, 1)), atol=1e-6)
     np.testing.assert_allclose(np.linalg.det(palms[:, :3, :3]), 1, atol=1e-6)
 
     wrist = {model.joint(n).id for n in adapter["wrist_joints"]}

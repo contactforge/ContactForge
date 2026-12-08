@@ -47,7 +47,6 @@ def import_spider(hand_path, destination, physics_hz, *, allow_legacy=False):
     symmetry = AxialSymmetry(symmetry_path)
     root = ET.parse(scene).getroot()
     from contactforge.tasks.robot.joint_limits import apply_position_limits
-
     apply_position_limits(root, hand.values["name"])
     compiler = root.find("compiler")
     meshdir = (scene.parent / compiler.get("meshdir", "")).resolve()
@@ -110,9 +109,7 @@ def import_spider(hand_path, destination, physics_hz, *, allow_legacy=False):
     )
     if contract is not None:
         contract["source_reference_sha256"] = contract["reference_sha256"]
-        contract["reference_sha256"] = hashlib.sha256(
-            (destination / "reference.npz").read_bytes()
-        ).hexdigest()
+        contract["reference_sha256"] = hashlib.sha256((destination / "reference.npz").read_bytes()).hexdigest()
         (destination / "ik_contract.json").write_text(json.dumps(contract, indent=2) + "\n")
         validate_ik_package(destination, hand.values["name"])
     mapping = position_control_map(model)
@@ -174,9 +171,7 @@ def import_spider(hand_path, destination, physics_hz, *, allow_legacy=False):
         source_trajectory=str(trajectory),
         source_sha256=hashlib.sha256(trajectory.read_bytes()).hexdigest(),
         joint_limit_max_violation=float(violation.max()),
-        note="Validated fixed-palm local-finger IK"
-        if contract
-        else "Explicit legacy import; palm alignment is not certified",
+        note="Validated fixed-palm local-finger IK" if contract else "Explicit legacy import; palm alignment is not certified",
         ik_method=contract["method"] if contract else None,
     )
     (destination / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

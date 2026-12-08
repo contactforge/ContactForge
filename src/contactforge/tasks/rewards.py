@@ -43,20 +43,16 @@ def tracking_terms(task, errors):
     terms = {}
     for name, value in errors.items():
         normalized_error = value / getattr(task.cfg, name + "_std") ** 2
-        if (name == "pen_pos" and task.cfg.pen_pos_kernel == "cauchy") or (
-            name in ("wrist_pos", "wrist_ori") and task.cfg.wrist_tracking_kernel == "cauchy"
-        ):
+        if ((name == "pen_pos" and task.cfg.pen_pos_kernel == "cauchy")
+                or (name in ("wrist_pos", "wrist_ori") and task.cfg.wrist_tracking_kernel == "cauchy")):
             quality = 1 / (1 + normalized_error)
         else:
             quality = torch.exp(-normalized_error)
         weight = task.cfg.pen_weight if name.startswith("pen_") else task.cfg.hand_weight
         if name.startswith('pen_'):
             spherical = getattr(getattr(task, 'symmetry', None), 'spherical', False)
-            position = (
-                task.cfg.pen_spherical_position_fraction
-                if spherical
-                else task.cfg.pen_position_fraction
-            )
+            position = (task.cfg.pen_spherical_position_fraction if spherical
+                        else task.cfg.pen_position_fraction)
             if name == 'pen_pos':
                 share = position
             elif spherical:
@@ -76,16 +72,10 @@ def action_rate_cost(task, action, previous_action, dt=None):
     if getattr(task, 'relative_pose', False):
         from contactforge.tasks.robot.pose import root_rotation, rotate
         from contactforge.utils.geometry import so3_log
-
         target, previous = task.control(action), task.control(previous_action)
         inverse = root_rotation(previous[..., 3:6]).transpose(-1, -2)
-        root_delta = torch.cat(
-            (
-                rotate(inverse, target[..., :3] - previous[..., :3]),
-                so3_log(inverse @ root_rotation(target[..., 3:6])),
-            ),
-            -1,
-        )
+        root_delta = torch.cat((rotate(inverse, target[..., :3] - previous[..., :3]),
+                                so3_log(inverse @ root_rotation(target[..., 3:6]))), -1)
         delta = torch.cat((root_delta / task.control.action_scale[:6], delta[..., 6:]), -1)
     delta = delta * (task.cfg.action_rate_reference_dt / dt)
     return delta.square().sum(-1)
@@ -147,6 +137,33 @@ def state_tracking_terms(task, state, frames, poses=None):
     return terms
 
 
+def bounded_contact_penalties(task, penalties):
+    fraction = task.cfg.contact_penalty_cap_fraction
+    if not fraction or not penalties:
+        return penalties
+    spherical = getattr(getattr(task, 'symmetry', None), 'spherical', False)
+    position = (task.cfg.pen_spherical_position_fraction if spherical
+                else task.cfg.pen_position_fraction)
+    cap = fraction * 8 * task.cfg.pen_weight * position / (
+        task.cfg.hand_weight + task.cfg.pen_weight)
+    if cap == 0:
+        return {name: value * 0 for name, value in penalties.items()}
+    total = -sum(penalties.values())
+    factor = cap / (cap + total)
+    return {name: value * factor for name, value in penalties.items()}
+
+
+def contact_reference_cost(task, state, frames):
+    if task.cfg.wm_vertex_contact:
+        from contactforge.tasks.contact.vertices import reference_cost
+        return reference_cost(task, state, frames.clamp(0, task.length-1))
+    target = task.ref_state(frames.clamp(0, task.length - 1))[6].detach()
+    valid = task.region_contact_query().valid
+
+    error = ((state[6][..., :target.shape[-1]] - target) / 2).square()
+    return (error * valid).sum(-1) / valid.sum().clamp_min(1)
+
+
 def contact_quality(task, state, frames, poses=None):
     return contact_components(task, state, frames, poses)[:3]
 
@@ -155,38 +172,28 @@ def contact_components(task, state, frames, poses=None):
     frames = frames.clamp(0, task.length - 1)
     if task.cfg.wm_vertex_contact:
         from contactforge.tasks.contact.vertices import contact_components as vertices
-
         return vertices(task, state, frames, poses)
     labels = task.contact_labels[frames]
-    gaps = task.contact.gaps(
-        state, task.kin, labels, task.contact_targets(state, frames), cutoff=1000.0, poses=poses
-    )
+    if task.cfg.contact_surface == "semantic20":
+        gaps = task.contact.gaps(state, task.kin, labels, task.contact_targets(state, frames),
+                                 cutoff=1000.0, poses=poses)
+    else:
+        gaps = task.contact.gaps(state, task.kin, labels)
     if task.cfg.signed_contact:
         if task.cfg.contact_all_regions:
             from contactforge.tasks.contact.object_field import region_scores
-
             query = task.region_contact_query()
             actual = query.distances(state, task.kin, poses)
-            gate, unexpected, penetration = region_scores(
-                actual,
-                labels,
-                query.valid,
+            gate, unexpected, penetration = region_scores(actual, labels, query.valid,
                 threshold=task.cfg.unexpected_contact_distance,
-                tolerance=task.cfg.penetration_tolerance,
-                scale=task.cfg.contact_penetration_scale,
-            )
+                tolerance=task.cfg.penetration_tolerance, scale=task.cfg.contact_penetration_scale)
 
             quality = gate / (1 + (gaps / task.cfg.contact_gap_std).square())
             score = (quality * labels).sum(-1) / labels.sum(-1).clamp_min(1)
             return labels, actual, score, unexpected, penetration
         from contactforge.tasks.contact.signed import contact_quality as signed_quality
-
-        quality = signed_quality(
-            gaps,
-            task.cfg.contact_gap_std,
-            task.cfg.penetration_tolerance,
-            task.cfg.penetration_scale,
-        )
+        quality = signed_quality(gaps, task.cfg.contact_gap_std,
+                                 task.cfg.penetration_tolerance, task.cfg.penetration_scale)
         score = (quality * labels).sum(-1) / labels.sum(-1).clamp_min(1)
         return labels, gaps, score, torch.zeros_like(score), torch.zeros_like(score)
     error = torch.relu(gaps - task.cfg.contact_gap_tolerance)
@@ -211,22 +218,14 @@ def normalize_hand_terms(task, terms):
         terms["wrist_linvel"] *= task.cfg.w_wrist_linvel
         terms["wrist_angvel"] *= task.cfg.w_wrist_angvel
     if task.cfg.wrist_budget is None:
-        return {
-            name: value if name.startswith("pen_") else value * (4 / budget)
-            for name, value in terms.items()
-        }
+        return {name: value if name.startswith("pen_") else value * (4 / budget)
+                for name, value in terms.items()}
     hand_budget = 8 * task.cfg.hand_weight / (task.cfg.hand_weight + task.cfg.pen_weight)
-    wrist_weight = (0.75 if task.cfg.profile == "finger_geometry" else 1.0) * (
-        task.cfg.wrist_pos_multiplier + 1
-    )
+    wrist_weight = (.75 if task.cfg.profile == "finger_geometry" else 1.) * (task.cfg.wrist_pos_multiplier + 1)
     if task.cfg.wrist_velocity_tracking:
         wrist_weight += task.cfg.w_wrist_linvel + task.cfg.w_wrist_angvel
     scale = 2 * task.cfg.hand_weight / (task.cfg.hand_weight + task.cfg.pen_weight)
-    factors = dict(
-        wrist=task.cfg.wrist_budget / (scale * wrist_weight),
-        finger=(hand_budget - task.cfg.wrist_budget) / (scale * (budget - wrist_weight)),
-    )
-    return {
-        name: value if name.startswith("pen_") else value * factors[name.split('_')[0]]
-        for name, value in terms.items()
-    }
+    factors = dict(wrist=task.cfg.wrist_budget / (scale * wrist_weight),
+                   finger=(hand_budget - task.cfg.wrist_budget) / (scale * (budget - wrist_weight)))
+    return {name: value if name.startswith("pen_") else value * factors[name.split('_')[0]]
+            for name, value in terms.items()}

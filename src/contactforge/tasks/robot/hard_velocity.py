@@ -146,3 +146,4 @@ class HardVelocityProjector:
                 *self.wp_stats,
             ],
         )
+

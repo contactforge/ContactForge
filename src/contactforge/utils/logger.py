@@ -39,7 +39,6 @@ _PHASE_LABELS = {_PHASE_WM: "WM-only", _PHASE_JOINT: "Joint"}
 
 def _device_info_line() -> str:
     import torch
-
     return torch.cuda.get_device_name() if torch.cuda.is_available() else 'CPU'
 
 
@@ -103,7 +102,7 @@ class ContactForgeLogger:
                 f"log_backend must be 'tensorboard', 'none', or 'no_print', got {log_backend!r}"
             )
         self.algo_name = "ContactForge"
-        self._phase_labels = dict(_PHASE_LABELS, **{_PHASE_WM: warmup_label})
+        self._phase_labels = dict(_PHASE_LABELS, **{_PHASE_WM:warmup_label})
         self.env_name = env_name
         self.backend = backend
         self.max_iterations = max_iterations
@@ -323,9 +322,7 @@ class ContactForgeLogger:
         if term_frac is not None:
             scalars["Episode/terminated_frac"] = term_frac
         scalars.update(extra_scalars or {})
-        self._write_tb_scalars(
-            [(key, value) for key, value in scalars.items() if value is not None], iteration
-        )
+        self._write_tb_scalars([(key,value) for key,value in scalars.items() if value is not None], iteration)
         self._refresh()
 
     @property

@@ -22,9 +22,8 @@ def physics_steps_for_control_step(step, control_hz, physics_hz=1000):
     if step < 0 or int(step) != step or not 0 < control <= physics:
         raise ValueError("Expected a nonnegative step and 0 < control_hz <= physics_hz")
     ratio = physics / control
-    return (
-        step + 1
-    ) * ratio.numerator // ratio.denominator - step * ratio.numerator // ratio.denominator
+    return ((step + 1) * ratio.numerator // ratio.denominator
+            - step * ratio.numerator // ratio.denominator)
 
 
 @dataclass
@@ -73,40 +72,23 @@ class MotionTrackingEnv:
         self.reset_sampling_weights = reset_sampling_weights
         self.reset_difficulty_temperature = reset_difficulty_temperature
         self.reset_history_decay = reset_history_decay
-        if any(w < 0 for w in reset_sampling_weights) or not np.isclose(
-            sum(reset_sampling_weights), 1
-        ):
+        if any(w < 0 for w in reset_sampling_weights) or not np.isclose(sum(reset_sampling_weights), 1):
             raise ValueError("reset_sampling_weights must be nonnegative and sum to one")
-        self.mdp = make_task(
-            data_dir,
-            device,
-            cfg=reward_cfg,
-            goal_stride=goal_stride,
-            action_reference=action_reference,
-            evaluation_settings=evaluation_settings,
-        )
+        self.contactforge_mdp = make_task(data_dir, device, cfg=reward_cfg, goal_stride=goal_stride, action_reference=action_reference,
+                                    evaluation_settings=evaluation_settings)
+        self.mdp = self.contactforge_mdp
         self.gamma = 0.99 ** (50 / self.mdp.frequency) if gamma is None else gamma
         self.frames_per_second = int(round(self.mdp.frequency))
-        if (
-            isinstance(start_frame, bool)
-            or not isinstance(start_frame, int)
-            or start_frame < 0
-            or bool((start_frame >= self.mdp.motions.lengths - 1).any())
-        ):
-            raise ValueError(
-                "start_frame must be an integer with at least one reference transition remaining"
-            )
+        if (isinstance(start_frame, bool) or not isinstance(start_frame, int)
+                or start_frame < 0 or bool((start_frame >= self.mdp.motions.lengths - 1).any())):
+            raise ValueError("start_frame must be an integer with at least one reference transition remaining")
         self.start_frame = start_frame
         self.max_episode_steps = (
-            int(self.mdp.motions.lengths.max()) - 1 - self.start_frame
-            if max_episode_steps is None
-            else max_episode_steps
+            int(self.mdp.motions.lengths.max()) - 1 - self.start_frame if max_episode_steps is None else max_episode_steps
         )
         self.model = load_scene(
-            self.mdp.data_dir / "scene.xml",
-            self.mdp.cfg.ignore_wrist_table_penetration,
-            self.mdp.hand,
-            self.mdp.cfg.collision_mesh_profile,
+            self.mdp.data_dir / "scene.xml", self.mdp.cfg.ignore_wrist_table_penetration,
+            self.mdp.hand, self.mdp.cfg.collision_mesh_profile
         )
         from contactforge.tasks.robot.torque_limits import apply_torque_limits
 
@@ -142,18 +124,14 @@ class MotionTrackingEnv:
         self.context = torch.zeros(num_envs, 1, device=device)
         starts = self.mdp.motions.starts.cpu().tolist()
         ends = self.mdp.motions.ends.cpu().tolist()
-        bins = [
-            torch.arange(start + self.start_frame, end, self.frames_per_second, device=device)
-            for start, end in zip(starts, ends)
-        ]
+        bins = [torch.arange(start + self.start_frame, end, self.frames_per_second, device=device)
+                for start, end in zip(starts, ends)]
         self.bin_start = torch.cat(bins)
         self.bin_counts = torch.tensor([len(b) for b in bins], device=device)
         self.bin_offsets = self.bin_counts.cumsum(0) - self.bin_counts
-        self.bin_motion = torch.repeat_interleave(
-            torch.arange(len(bins), device=device), self.bin_counts
-        )
+        self.bin_motion = torch.repeat_interleave(torch.arange(len(bins), device=device), self.bin_counts)
         self.bin_return = torch.zeros(len(self.bin_start), device=device)
-        self.bin_average = 1.0 / self.bin_counts[self.bin_motion].float()
+        self.bin_average = 1. / self.bin_counts[self.bin_motion].float()
         self.graph = None
         self.step_graphs = {}
         self.reset_graph = None
@@ -173,11 +151,8 @@ class MotionTrackingEnv:
             self.wp, self.mjw = wp, mjw
             wp.init()
 
-            self.torch_stream = (
-                shared_warp_env.torch_stream
-                if shared_warp_env is not None
-                else torch.cuda.Stream(device=self.device)
-            )
+            self.torch_stream = (shared_warp_env.torch_stream if shared_warp_env is not None
+                                 else torch.cuda.Stream(device=self.device))
             self.stream = wp.stream_from_torch(self.torch_stream)
             pooled = self.warp_pool.find(self) if self.warp_pool is not None else None
             with self.warp_scope():
@@ -188,21 +163,13 @@ class MotionTrackingEnv:
                         from mujoco_warp._src.math import upper_trid_index
                         from mujoco_warp._src.types import CollisionType, GeomType
 
-                        pairs = sum(
-                            self.warp_model.geom_pair_type_count[
-                                upper_trid_index(len(GeomType), a.value, b.value)
-                            ]
-                            for (a, b), kind in MJ_COLLISION_TABLE.items()
-                            if kind == CollisionType.CONVEX
-                        )
+                        pairs = sum(self.warp_model.geom_pair_type_count[
+                            upper_trid_index(len(GeomType), a.value, b.value)]
+                            for (a, b), kind in MJ_COLLISION_TABLE.items() if kind == CollisionType.CONVEX)
                         nccdmax = min(nconmax if nccdmax is None else nccdmax, max(1, int(pairs)))
                     self.warp_data = mjw.put_data(
-                        self.model,
-                        mujoco.MjData(self.model),
-                        nworld=num_envs,
-                        nconmax=nconmax,
-                        njmax=njmax,
-                        nccdmax=nccdmax,
+                        self.model, mujoco.MjData(self.model), nworld=num_envs,
+                        nconmax=nconmax, njmax=njmax, nccdmax=nccdmax,
                     )
                 else:
                     self.warp_model = pooled['owner'].warp_model
@@ -213,11 +180,8 @@ class MotionTrackingEnv:
                 self.ctrl = wp.to_torch(self.warp_data.ctrl)
             from contactforge.utils.warp_graph import _Workspace
 
-            self.warp_workspace = (
-                shared_warp_env.warp_workspace
-                if shared_warp_env is not None
-                else _Workspace(wp, str(self.device), size_classes=self.warp_pool is not None)
-            )
+            self.warp_workspace = (shared_warp_env.warp_workspace if shared_warp_env is not None
+                                   else _Workspace(wp, str(self.device), size_classes=self.warp_pool is not None))
             self.share_warp_workspace(self.mdp)
             if self.warp_pool is not None:
                 self.warp_pool.register(self)
@@ -270,18 +234,14 @@ class MotionTrackingEnv:
             qp, qv = self.qpos.clone(), self.qvel.clone()
         poses = None
         if with_poses and getattr(self.mdp.cfg, 'wm_vertex_contact', False):
-            poses = self.mdp.kin(qp[..., : self.mdp.num_joints])
+            poses = self.mdp.kin(qp[..., :self.mdp.num_joints])
             physical = self.mdp.state_from_mujoco(qp, qv, self.frames, poses=poses)
         else:
             physical = self.mdp.state_from_mujoco(qp, qv, self.frames)
         return (physical, poses) if with_poses else physical
 
     def sample_frames(self, count):
-        scores = (
-            -self.reset_difficulty_temperature
-            * self.bin_return
-            / (self.mdp.max_step_reward / (1 - self.gamma))
-        )
+        scores = -self.reset_difficulty_temperature * self.bin_return / (self.mdp.max_step_reward / (1 - self.gamma))
         maxima = scores.new_full((self.mdp.motions.count,), -torch.inf)
         maxima.scatter_reduce_(0, self.bin_motion, scores, reduce='amax')
         soft = torch.exp(scores - maxima[self.bin_motion])
@@ -316,9 +276,7 @@ class MotionTrackingEnv:
             frames = torch.as_tensor(frames, device=self.device, dtype=torch.long).expand(len(ids))
             motion = self.mdp.motions.motion_ids(frames)
             local = frames - self.mdp.motions.starts[motion]
-            if bool(
-                ((local < self.start_frame) | (local >= self.mdp.motions.lengths[motion] - 1)).any()
-            ):
+            if bool(((local < self.start_frame) | (local >= self.mdp.motions.lengths[motion] - 1)).any()):
                 raise ValueError('Reset frame must lie within a trajectory and precede its end')
             bins = self.bin_offsets[motion] + (local - self.start_frame) // self.frames_per_second
         self.frames[ids], self.start_bin[ids] = frames, bins
@@ -371,11 +329,7 @@ class MotionTrackingEnv:
             self.state = self.current_state()
         else:
             if physical is None:
-                physical = unflatten_state(
-                    self.state.info[CONTACTFORGE_STATE_KEY]['s'],
-                    getattr(self.mdp, "num_objects", 1),
-                    getattr(self.mdp, "state_contact_dim", 20),
-                )
+                physical = unflatten_state(self.state.info[CONTACTFORGE_STATE_KEY]['s'], getattr(self.mdp, "num_objects", 1), getattr(self.mdp, "state_contact_dim", 20))
 
             reset_physical = self.mdp.state_from_mujoco(qp, qv, self.frames[ids])
             updated = tuple(value.clone() for value in physical)
@@ -477,42 +431,20 @@ class MotionTrackingEnv:
         components = None
         if evaluation is None:
             physical, poses = self.physical_state(with_poses=True)
-            previous_physical = unflatten_state(
-                old["s"],
-                getattr(self.mdp, "num_objects", 1),
-                getattr(self.mdp, "state_contact_dim", 20),
-            )
+            previous_physical = unflatten_state(old["s"], getattr(self.mdp, "num_objects", 1), getattr(self.mdp, "state_contact_dim", 20))
             if getattr(self, "record_reward_components", False):
-                reward, components = self.mdp.reward(
-                    physical,
-                    self.frames,
-                    action,
-                    self.previous_action,
-                    poses=poses,
-                    return_components=True,
-                )
+                reward, components = self.mdp.reward(physical, self.frames, action, self.previous_action,
+                                                     poses=poses, return_components=True)
             else:
-                reward = self.mdp.reward(
-                    physical, self.frames, action, self.previous_action, poses=poses
-                )
+                reward = self.mdp.reward(physical, self.frames, action, self.previous_action, poses=poses)
             reward = reward + self.mdp.transition_reward(physical, previous_physical, self.frames)
             hard = self.mdp.termination(physical, self.frames)
         else:
             if self.warp_pool is not None:
                 self.warp_pool.activate(self)
-            physical, reward, hard, poses, components = evaluation(
-                self.qpos.clone(),
-                self.qvel.clone(),
-                self.frames,
-                action,
-                self.previous_action,
-                old['s'],
-            )
-            previous_physical = unflatten_state(
-                old["s"],
-                getattr(self.mdp, "num_objects", 1),
-                getattr(self.mdp, "state_contact_dim", 20),
-            )
+            physical, reward, hard, poses, components = evaluation(self.qpos.clone(), self.qvel.clone(),
+                self.frames, action, self.previous_action, old['s'])
+            previous_physical = unflatten_state(old["s"], getattr(self.mdp, "num_objects", 1), getattr(self.mdp, "state_contact_dim", 20))
         next_flat = flatten_state(physical)
         finite = torch.isfinite(next_flat).all()
         if self.device.type == "cuda" and not self.synchronous_finite_check:
@@ -522,9 +454,7 @@ class MotionTrackingEnv:
         self.ep_disc_ret += self.gamma**self.ep_step * reward
         self.ep_ret += reward
         self.ep_step += 1
-        timeout = (self.frames >= self.mdp.motions.frame_end[old["f"]]) | (
-            self.ep_step >= self.max_episode_steps
-        )
+        timeout = (self.frames >= self.mdp.motions.frame_end[old["f"]]) | (self.ep_step >= self.max_episode_steps)
         done = hard | timeout
 
         transition = {
@@ -558,8 +488,7 @@ class MotionTrackingEnv:
         if components is not None:
             hand, obj = components.unbind(-1)
             self.state.info["reward_components"] = torch.stack(
-                (reward, hand, obj, reward - hand - obj), -1
-            ).mean(0)
+                (reward, hand, obj, reward - hand - obj), -1).mean(0)
         return self.state
 
     def _episode_statistics(self, done_ids, hard):

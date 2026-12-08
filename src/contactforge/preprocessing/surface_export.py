@@ -78,11 +78,7 @@ def clip_patch(mesh, axis, offset, low, high):
 class SemanticSurface:
     def __init__(self, model, calibration_path, hand):
         self.model = model
-        self.calibration = (
-            calibration_path
-            if isinstance(calibration_path, dict)
-            else json.loads(Path(calibration_path).read_text())
-        )
+        self.calibration = calibration_path if isinstance(calibration_path, dict) else json.loads(Path(calibration_path).read_text())
         self.bounds = np.array(self.calibration["boundaries"], dtype=float)
         assert self.bounds.shape == (5, 3) and (np.diff(self.bounds, axis=1) > 0).all()
         data = mujoco.MjData(model)

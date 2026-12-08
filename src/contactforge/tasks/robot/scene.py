@@ -8,12 +8,8 @@ from contactforge.tasks.robot.hand import HandConfig
 from contactforge.tasks.robot.joint_limits import apply_model_position_limits
 
 
-def load_scene(
-    path: str | Path,
-    ignore_wrist_table_penetration: bool = False,
-    hand=None,
-    collision_mesh_profile=None,
-):
+def load_scene(path: str | Path, ignore_wrist_table_penetration: bool = False, hand=None,
+               collision_mesh_profile=None):
     hand = hand or HandConfig.from_data(Path(path).parent)
 
     wrist_geoms = set(hand.values["wrist_collision_geoms"])
@@ -22,16 +18,10 @@ def load_scene(
         return hand.apply_wrist_limits(apply_model_position_limits(model, hand.values['name']))
     original = mujoco.MjModel.from_xml_path(str(path))
     spec = mujoco.MjSpec.from_file(str(path))
-    hand_geoms = wrist_geoms | {
-        original.geom(g).name
-        for g in range(original.ngeom)
-        if original.geom(g).name.startswith(hand.values["hand_collision_prefix"])
-    }
-    tables = (
-        np.flatnonzero(original.geom_type == mujoco.mjtGeom.mjGEOM_PLANE)
-        if ignore_wrist_table_penetration
-        else []
-    )
+    hand_geoms = wrist_geoms | {original.geom(g).name for g in range(original.ngeom)
+                               if original.geom(g).name.startswith(hand.values["hand_collision_prefix"])}
+    tables = (np.flatnonzero(original.geom_type == mujoco.mjtGeom.mjGEOM_PLANE)
+              if ignore_wrist_table_penetration else [])
     table_names = {original.geom(int(g)).name for g in tables}
 
     for pair in list(spec.pairs):
@@ -41,7 +31,6 @@ def load_scene(
             spec.delete(pair)
     if collision_mesh_profile:
         from contactforge.tasks.robot.collision_hulls import apply_profile
-
         apply_profile(spec, original, collision_mesh_profile)
     model = spec.compile()
     if collision_mesh_profile:

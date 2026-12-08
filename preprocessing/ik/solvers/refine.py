@@ -88,37 +88,26 @@ def objective(mdp, q, frames, goal, point_bodies, point_offsets, options=None):
         rotations[:, point_bodies] @ point_offsets[..., None]
     ).squeeze(-1)
     error = (points - goal).square().sum(-1)
-    tracking = (error[:, :, 2] / options.get("tip_std", 0.01) ** 2).mean() + options.get(
-        "intermediate_weight", 0.15
-    ) * (error[:, :, :2] / options.get("intermediate_std", 0.02) ** 2).mean()
+    tracking = (error[:, :, 2] / options.get("tip_std", 0.01)**2).mean() + options.get("intermediate_weight", 0.15) * (
+        error[:, :, :2] / options.get("intermediate_std", 0.02)**2
+    ).mean()
     if mdp.cfg.contact_tracking:
         labels = mdp.contact_labels[frames]
         if hasattr(mdp, 'objects'):
             from contactforge.tasks.multi_object import object_state
-
-            pairs = [
-                task.contact_quality(object_state(state, i), frames, poses)
-                for i, task in enumerate(mdp.objects)
-            ]
+            pairs = [task.contact_quality(object_state(state, i), frames, poses)
+                     for i, task in enumerate(mdp.objects)]
             labels = torch.cat([pair[0] for pair in pairs], -1)
             gaps = torch.cat([pair[1] for pair in pairs], -1)
+        elif mdp.cfg.contact_surface == 'semantic20':
+            gaps = mdp.contact.gaps(state, mdp.kin, labels, mdp.contact_targets(state, frames),
+                                    cutoff=1000.0, poses=poses)
         else:
-            gaps = mdp.contact.gaps(
-                state,
-                mdp.kin,
-                labels,
-                mdp.contact_targets(state, frames),
-                cutoff=1000.0,
-                poses=poses,
-            )
+            gaps = mdp.contact.gaps(state, mdp.kin, labels)
     else:
         labels = torch.zeros((len(q), 1), device=q.device, dtype=torch.bool)
         gaps = torch.zeros_like(labels, dtype=q.dtype)
-    depths = (
-        mdp.collision.depths(state, mdp.kin, poses)
-        if mdp.collision is not None
-        else q.new_zeros((len(q), 1))
-    )
+    depths = mdp.collision.depths(state, mdp.kin, poses) if mdp.collision is not None else q.new_zeros((len(q), 1))
     contact = torch.relu(gaps - mdp.cfg.contact_gap_tolerance) / mdp.cfg.contact_gap_std
     contact = ((contact.square() * labels).sum(-1) / labels.sum(-1).clamp_min(1)).mean()
     collision = (
@@ -129,10 +118,8 @@ def objective(mdp, q, frames, goal, point_bodies, point_offsets, options=None):
     )
     smooth = (torch.diff(q[:, 6:], n=2, dim=0) / options.get("smooth_std", 0.01)).square().mean()
     return (
-        tracking
-        + options.get("contact_weight", 0.64) * contact
-        + options.get("collision_weight", 2.0) * collision
-        + options.get("smooth_weight", 0.01) * smooth,
+        tracking + options.get("contact_weight", 0.64) * contact
+        + options.get("collision_weight", 2.0) * collision + options.get("smooth_weight", 0.01) * smooth,
         error,
         labels,
         gaps,
@@ -145,30 +132,24 @@ def optimize(mdp, wrist, mapped, point_bodies, point_offsets, steps=600, report=
     frames = torch.arange(mdp.length, device=mdp.device)
     q0 = mdp.qpos[:, : mdp.num_joints].clone()
     q0[:, :6] = torch.as_tensor(wrist, device=mdp.device, dtype=torch.float32)
-    goal = torch.as_tensor(mapped["target_world"][:, :, 1:], device=mdp.device, dtype=torch.float32)
+    goal = torch.as_tensor(
+        mapped["target_world"][:, :, 1:], device=mdp.device, dtype=torch.float32
+    )
     bodies = torch.as_tensor(point_bodies, device=mdp.device)
     offsets = torch.as_tensor(point_offsets, device=mdp.device, dtype=torch.float32)
     lower, upper = (v[6:].cpu().double().numpy() for v in (mdp.hard_lo, mdp.hard_hi))
     if not mdp.cfg.hard_joint_limits:
         lower, upper = np.full_like(lower, -np.inf), np.full_like(upper, np.inf)
-    step = (
-        mdp.motion_limits.velocity.cpu().double().numpy()
-        / mdp.frequency
-        * options.get("velocity_margin", 0.9998)
-        if mdp.cfg.hard_velocity_limits
-        else np.full(q0.shape[1] - 6, np.inf)
-    )
-    schedule = options.get("lr_schedule", [[0, 0.012], [250, 0.004], [450, 0.001]])
+    step = (mdp.motion_limits.velocity.cpu().double().numpy() / mdp.frequency
+            * options.get("velocity_margin", 0.9998) if mdp.cfg.hard_velocity_limits
+            else np.full(q0.shape[1] - 6, np.inf))
+    schedule = options.get("lr_schedule", [[0, .012], [250, .004], [450, .001]])
     fingers = torch.nn.Parameter(q0[:, 6:].clone())
     optimizer = torch.optim.Adam([fingers], lr=schedule[0][1])
     best, best_score = None, float("inf")
 
     for i in range(steps + 1):
-        interval = (
-            options.get("projection_interval", 10)
-            if i < steps - options.get("dense_projection_tail", 30)
-            else 1
-        )
+        interval = options.get("projection_interval", 10) if i < steps - options.get("dense_projection_tail", 30) else 1
         project = i % interval == 0 or i == steps
         if project:
             projected = bounded_sequence(
@@ -186,7 +167,9 @@ def optimize(mdp, wrist, mapped, point_bodies, point_offsets, steps=600, report=
             report(i, values)
         if i == steps:
             break
-        optimizer.param_groups[0]["lr"] = next(lr for start, lr in reversed(schedule) if i >= start)
+        optimizer.param_groups[0]["lr"] = (
+            next(lr for start, lr in reversed(schedule) if i >= start)
+        )
         optimizer.zero_grad()
         loss.backward()
         if not torch.isfinite(fingers.grad).all():
@@ -208,22 +191,29 @@ def refine(canonical, device, steps, reward_config, options):
     output.mkdir()
     ref = dict(np.load(canonical / "reference.npz"))
     if len(ref["qpos"]) < 3 or steps < 0:
-        raise ValueError("Temporal IK needs at least three frames and nonnegative steps")
+        raise ValueError(
+            "Temporal IK needs at least three frames and nonnegative steps"
+        )
     contract = json.loads((canonical / "ik_contract.json").read_text())
     if contract["method"] != "prescribed_palm_local_bone_lengths":
-        raise ValueError("Use the original local IK seed, not an already refined reference")
+        raise ValueError(
+            "Use the original local IK seed, not an already refined reference"
+        )
     adapter = json.loads((work / "ik/adapter.json").read_text())
     targets = dict(np.load(work / "ik/robot_targets.npz"))
     calibration = np.asarray(adapter["human_palm_from_robot_palm"])
     cfg = RewardCfg(**reward_config)
     mdp = SingleObjectTask(canonical, device, cfg, goal_stride=1)
     from contactforge.tasks.robot.scene import load_scene
-
     model = load_scene(canonical / "scene.xml", cfg.ignore_wrist_table_penetration)
     chains, bodies, offsets = geometry(model, mdp.hand.values)
-    human = targets["human_keypoints_local"] @ calibration[:3, :3].T + calibration[:3, 3]
+    human = (
+        targets["human_keypoints_local"] @ calibration[:3, :3].T + calibration[:3, 3]
+    )
     human_palm = targets["palm_pose"] @ np.linalg.inv(calibration)
-    mapped = map_pen_relative(human, human_palm, targets["object_pose"], chains, calibration)
+    mapped = map_pen_relative(
+        human, human_palm, targets["object_pose"], chains, calibration
+    )
     qadr, wrist = prescribed_wrist(model, adapter, mapped["root_pose"])
     np.testing.assert_array_equal(qadr, np.arange(6))
     np.savez_compressed(output / "mapping_targets.npz", **mapped)
@@ -253,11 +243,8 @@ def refine(canonical, device, steps, reward_config, options):
     ref["qvel"][-1, :n] = ref["qvel"][-2, :n]
     ref["robot_palm_pose"] = mapped["root_pose"]
     ref["root_translation"] = mapped["root_translation"]
-    ratio = (
-        float(np.max(abs(ref["qvel"][:, 6:n]) / mdp.motion_limits.velocity.cpu().numpy()))
-        if mdp.motion_limits is not None
-        else None
-    )
+    ratio = (float(np.max(abs(ref["qvel"][:, 6:n]) / mdp.motion_limits.velocity.cpu().numpy()))
+             if mdp.motion_limits is not None else None)
     if cfg.hard_velocity_limits and (ratio is None or ratio > 1):
         raise ValueError("Refined IK violates velocity bounds")
     if cfg.hard_joint_limits and (
@@ -269,7 +256,9 @@ def refine(canonical, device, steps, reward_config, options):
     contract.update(
         method=METHOD,
         source_reference_sha256=contract["reference_sha256"],
-        reference_sha256=hashlib.sha256((canonical / "reference.npz").read_bytes()).hexdigest(),
+        reference_sha256=hashlib.sha256(
+            (canonical / "reference.npz").read_bytes()
+        ).hexdigest(),
         velocity_convention="forward_hand_preserve_object",
     )
     (canonical / "ik_contract.json").write_text(json.dumps(contract, indent=2) + "\n")

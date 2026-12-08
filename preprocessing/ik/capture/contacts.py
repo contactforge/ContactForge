@@ -18,16 +18,10 @@ from contactforge.tasks.contact.state import DEFAULT_CUTOFF, contact_strength
 
 
 def extract_contact_sets(data_dir: Path, device="cpu", batch_size=128, cutoff=DEFAULT_CUTOFF):
-    return _extract_contacts(
-        data_dir,
-        [
-            (False, data_dir / 'ik_segment_contacts.npz'),
-            (True, data_dir / 'semantic_contacts_20.npz'),
-        ],
-        device,
-        batch_size,
-        cutoff,
-    )
+    return _extract_contacts(data_dir, [
+        (False, data_dir / 'ik_segment_contacts.npz'),
+        (True, data_dir / 'semantic_contacts_20.npz'),
+    ], device, batch_size, cutoff)
 
 
 def _extract_contacts(data_dir, layouts, device, batch_size, cutoff):
@@ -55,9 +49,8 @@ def _extract_contacts(data_dir, layouts, device, batch_size, cutoff):
                     regions.append(f"{finger}_null")
                 key = tuple(regions)
                 if key not in unique:
-                    group = np.flatnonzero(
-                        np.isin(vertex_labels, [labels['label_names'].index(k) for k in regions])
-                    )
+                    group = np.flatnonzero(np.isin(vertex_labels,
+                        [labels['label_names'].index(k) for k in regions]))
                     if not len(group):
                         raise ValueError(f'Empty MHR contact region: {key}')
                     unique[key] = len(groups)
@@ -83,7 +76,9 @@ def _extract_contacts(data_dir, layouts, device, batch_size, cutoff):
         for start in range(0, n, batch_size):
             stop = min(start + batch_size, n)
             params = [
-                torch.as_tensor(native[k][start:stop], dtype=torch.float32, device=device)
+                torch.as_tensor(
+                    native[k][start:stop], dtype=torch.float32, device=device
+                )
                 for k in ("pose_params", "scaling_params", "blend_params")
             ]
             vertices, _ = model(
@@ -103,7 +98,9 @@ def _extract_contacts(data_dir, layouts, device, batch_size, cutoff):
                 approx = approx_all[:, group]
                 nearest = points[np.arange(stop - start), approx.argmin(1)]
                 weights = np.exp(-(approx - approx.min(1, keepdims=True)) / 0.001)
-                centroid = (points * weights[..., None]).sum(1) / weights.sum(1)[:, None]
+                centroid = (points * weights[..., None]).sum(1) / weights.sum(1)[
+                    :, None
+                ]
                 nearest_batch.append(nearest)
                 centroid_batch.append(centroid)
             nearest = np.stack(nearest_batch, axis=1)
@@ -121,32 +118,17 @@ def _extract_contacts(data_dir, layouts, device, batch_size, cutoff):
     world = np.einsum("bij,bfj->bfi", rotation, local_target) + obj[:, None, :3]
     normal = np.einsum("bij,bfj->bfi", rotation, local_normal)
     for path, names, indices in outputs:
-        np.savez_compressed(
-            path,
-            names=names,
-            contact=contact[:, indices],
-            contact_strength=contact_strength(distance[:, indices], cutoff),
-            contact_cutoff_m=np.array(cutoff),
-            world=world[:, indices],
-            normal=normal[:, indices],
-            distance=distance[:, indices],
-            frame_indices=native['frame_indices'],
-        )
-    (data_dir / 'contact_extraction.json').write_text(
-        json.dumps(
-            dict(
-                frames=n,
-                mhr_device=str(device),
-                mesh_query_device='cpu',
-                decoding_passes=1,
-                unique_regions=len(groups),
-                output_regions=[len(names) for _, names, _ in outputs],
-                elapsed_s=time.monotonic() - began,
-            ),
-            indent=2,
-        )
-        + '\n'
-    )
+        np.savez_compressed(path, names=names, contact=contact[:, indices],
+                           contact_strength=contact_strength(distance[:, indices], cutoff),
+                           contact_cutoff_m=np.array(cutoff),
+                           world=world[:, indices], normal=normal[:, indices],
+                           distance=distance[:, indices], frame_indices=native['frame_indices'])
+    (data_dir / 'contact_extraction.json').write_text(json.dumps(dict(
+        frames=n, mhr_device=str(device), mesh_query_device='cpu',
+        decoding_passes=1, unique_regions=len(groups),
+        output_regions=[len(names) for _, names, _ in outputs],
+        elapsed_s=time.monotonic() - began,
+    ), indent=2) + '\n')
     native.close()
     reference.close()
     return [path for path, _, _ in outputs]

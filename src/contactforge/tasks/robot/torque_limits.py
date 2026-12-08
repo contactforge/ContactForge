@@ -29,9 +29,7 @@ def apply_torque_limits(model, hand, scale):
         elif scale == 1:
             continue
         else:
-            raise ValueError(
-                f'{model.actuator(actuator).name}: no configured or model torque limit'
-            )
+            raise ValueError(f'{model.actuator(actuator).name}: no configured or model torque limit')
         if not np.isfinite(original).all() or original[0] >= original[1]:
             raise ValueError("Invalid original actuator torque range")
         model.actuator_forcelimited[actuator] = True
@@ -49,11 +47,8 @@ def apply_torque_limits(model, hand, scale):
     for joint in range(model.njnt):
         if model.jnt_type[joint] == mujoco.mjtJoint.mjJNT_HINGE and model.jnt_actfrclimited[joint]:
             effort = spec['joints'].get(model.joint(joint).name, {}).get('effort')
-            original = (
-                np.array([-effort, effort])
-                if effort is not None
-                else model.jnt_actfrcrange[joint].copy()
-            )
+            original = (np.array([-effort, effort]) if effort is not None
+                        else model.jnt_actfrcrange[joint].copy())
             model.jnt_actfrcrange[joint] = original * scale
             joint_entries.append(
                 dict(

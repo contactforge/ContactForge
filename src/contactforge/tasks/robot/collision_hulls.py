@@ -10,20 +10,16 @@ from contactforge.utils.paths import project_path
 def collision_meshes(model):
     active = (model.geom_contype != 0) | (model.geom_conaffinity != 0)
     active[model.pair_geom1] = active[model.pair_geom2] = True
-    return sorted(
-        set(
-            int(i)
-            for i in model.geom_dataid[active & (model.geom_type == mujoco.mjtGeom.mjGEOM_MESH)]
-        )
-    )
+    return sorted(set(int(i) for i in model.geom_dataid[
+        active & (model.geom_type == mujoco.mjtGeom.mjGEOM_MESH)]))
 
 
 def mesh_key(model, mesh):
     vertex, count = model.mesh_vertadr[mesh], model.mesh_vertnum[mesh]
     face, faces = model.mesh_faceadr[mesh], model.mesh_facenum[mesh]
     digest = hashlib.sha256()
-    digest.update(model.mesh_vert[vertex : vertex + count].tobytes())
-    digest.update(model.mesh_face[face : face + faces].tobytes())
+    digest.update(model.mesh_vert[vertex:vertex+count].tobytes())
+    digest.update(model.mesh_face[face:face+faces].tobytes())
     return digest.hexdigest()
 
 
@@ -50,7 +46,7 @@ def hull_vertices(model, mesh):
     address = model.mesh_graphadr[mesh]
     start, count = model.mesh_vertadr[mesh], model.mesh_vertnum[mesh]
     if address < 0:
-        return model.mesh_vert[start : start + count].copy()
+        return model.mesh_vert[start:start+count].copy()
     count = int(model.mesh_graph[address])
-    indices = model.mesh_graph[address + 2 + count : address + 2 + 2 * count]
-    return model.mesh_vert[start + indices].copy()
+    indices = model.mesh_graph[address+2+count:address+2+2*count]
+    return model.mesh_vert[start+indices].copy()

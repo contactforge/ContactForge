@@ -24,35 +24,18 @@ def run_sequences(config, motions, output):
         manifest = folder / 'motions.json'
         manifest.write_text(json.dumps(dict(motions=[motion]), indent=2) + '\n')
         child = deepcopy(config)
-        child.update(
-            training_mode='single_sequence',
-            dataset_file=str(manifest.resolve()),
-            sequences=None,
-            sequence_workers=1,
-        )
+        child.update(training_mode='single_sequence', dataset_file=str(manifest.resolve()),
+                     sequences=None, sequence_workers=1)
         config_file = folder / 'config.json'
         config_file.write_text(json.dumps(child, indent=2) + '\n')
-        jobs.append(
-            dict(
-                sequence=motion['name'],
-                config=str(config_file.resolve()),
-                output=str((folder / 'run').resolve()),
-                log=str(folder / 'train.log'),
-            )
-        )
+        jobs.append(dict(sequence=motion['name'], config=str(config_file.resolve()),
+                         output=str((folder / 'run').resolve()), log=str(folder / 'train.log')))
     (output / 'jobs.json').write_text(json.dumps(jobs, indent=2) + '\n')
     print('TRAINING_OUTPUT', output, flush=True)
 
     def run(job):
-        command = [
-            sys.executable,
-            '-u',
-            str(ROOT / 'training/train.py'),
-            '--config',
-            job['config'],
-            '--output',
-            job['output'],
-        ]
+        command = [sys.executable, '-u', str(ROOT / 'training/train.py'), '--config', job['config'],
+                   '--output', job['output']]
         with Path(job['log']).open('w') as stream:
             process = subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT)
         return dict(job, returncode=process.returncode)
@@ -64,10 +47,7 @@ def run_sequences(config, motions, output):
             result = future.result()
             results[result['sequence']] = result
             (output / 'results.json').write_text(json.dumps(results, indent=2) + '\n')
-            print(
-                f"[{len(results)}/{len(jobs)}] {result['sequence']}: exit {result['returncode']}",
-                flush=True,
-            )
+            print(f"[{len(results)}/{len(jobs)}] {result['sequence']}: exit {result['returncode']}", flush=True)
     if any(result['returncode'] for result in results.values()):
         raise RuntimeError(f'Sequence training failed; see {output / "results.json"}')
     return results

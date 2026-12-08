@@ -17,6 +17,7 @@ import torch.nn as nn
 from contactforge.tasks.task_spec import (
     CONTACTFORGE_STATE_KEY,
     CONTACTFORGE_TRANSITION_KEY,
+    get_contactforge_mdp,
 )
 
 from contactforge import models as networks
@@ -26,6 +27,7 @@ from contactforge.tasks.robot.control import policy_action_to_control
 from contactforge.utils.geometry import unflatten_state
 from contactforge.models import Critic, WorldModel, mlp
 from contactforge.replay_buffer import ReplayBuffer
+from contactforge.utils.torch_ops import scalar_sum, scalars_to_host
 
 
 from contactforge.runners.config import LearningConfig
@@ -60,7 +62,6 @@ class SequenceLearner:
         self.backend = backend
         if cfg.compile:
             from contactforge.utils.torch_ops import configure_compilation
-
             configure_compilation()
         self.training_evaluator = None
         self.log_dir = Path(log_dir)
@@ -69,7 +70,7 @@ class SequenceLearner:
         self.device = self.env_device if device is None else torch.device(device)
 
         self._bridged = self.device != self.env_device
-        mdp = env.mdp
+        mdp = get_contactforge_mdp(env)
         self.mdp = mdp.to(self.device) if self._bridged else mdp
 
         torch.backends.cuda.matmul.allow_tf32 = cfg.amp == "none"
@@ -77,64 +78,40 @@ class SequenceLearner:
         torch.manual_seed(cfg.seed)
         networks.AMP_DTYPE = {"bf16": torch.bfloat16, "fp16": torch.float16}.get(cfg.amp)
 
-        self.wm = (
-            self._make_world_model().to(self.device)
-            if shared_learner is None
-            else shared_learner.wm
-        )
+        self.wm = (self._make_world_model().to(self.device) if shared_learner is None
+                   else shared_learner.wm)
         self.pi = self._make_policy().to(self.device)
         position = getattr(self.mdp, 'position_curriculum', None)
         self.critic_condition_dim = position.condition_dim if position is not None else 0
-        self.critic = Critic(
-            self._critic_input_dim(),
-            hidden=cfg.critic_hidden,
-            fixed_tail_dim=self.critic_condition_dim,
-        ).to(self.device)
+        self.critic = Critic(self._critic_input_dim(), hidden=cfg.critic_hidden,
+                             fixed_tail_dim=self.critic_condition_dim).to(self.device)
         if cfg.test_hidden_dims is not None:
-            self.critic.net = mlp(self._critic_input_dim(), cfg.test_hidden_dims, 1).to(self.device)
+            self.critic.net = mlp(self._critic_input_dim(), cfg.test_hidden_dims, 1).to(
+                self.device
+            )
         if shared_learner is None:
             networks.configure_normalization(
-                self.wm,
-                cfg.norm_eps,
-                None if cfg.wm_norm_continuous else cfg.norm_max_count,
-                integer_count=True,
-            )
+                self.wm, cfg.norm_eps, None if cfg.wm_norm_continuous else cfg.norm_max_count,
+                integer_count=True)
         for module in (self.pi, self.critic):
             networks.configure_normalization(module, cfg.norm_eps, cfg.norm_max_count)
         self.wm.out_norm.eps = cfg.wm_output_norm_eps
         self.pi_avg = None
         if cfg.pi_ema > 0:
             from torch.optim.swa_utils import AveragedModel, get_ema_multi_avg_fn
-
-            self.pi_avg = AveragedModel(
-                self.pi, multi_avg_fn=get_ema_multi_avg_fn(cfg.pi_ema), use_buffers=True
-            )
-        if cfg.wm_full_graph and (
-            self.device.type != 'cuda' or cfg.amp != 'bf16' or cfg.wm_microbatch
-        ):
+            self.pi_avg = AveragedModel(self.pi, multi_avg_fn=get_ema_multi_avg_fn(cfg.pi_ema),
+                                        use_buffers=True)
+        if cfg.wm_full_graph and (self.device.type != 'cuda' or cfg.amp != 'bf16' or cfg.wm_microbatch):
             raise ValueError('wm_full_graph requires CUDA, BF16 and wm_microbatch=0')
-        self.opt_wm = (
-            torch.optim.Adam(
-                self.wm.parameters(), lr=cfg.lr, betas=tuple(cfg.wm_betas), eps=cfg.optimizer_eps
-            )
-            if shared_learner is None
-            else shared_learner.opt_wm
-        )
-        self.opt_pi = torch.optim.Adam(
-            self.pi.parameters(), lr=cfg.lr, betas=tuple(cfg.pi_betas), eps=cfg.optimizer_eps
-        )
-        self.opt_v = torch.optim.Adam(
-            self.critic.parameters(),
-            lr=cfg.lr,
-            betas=tuple(cfg.critic_betas),
-            eps=cfg.optimizer_eps,
-        )
+        self.opt_wm = (torch.optim.Adam(self.wm.parameters(), lr=cfg.lr, betas=tuple(cfg.wm_betas), eps=cfg.optimizer_eps)
+                       if shared_learner is None else shared_learner.opt_wm)
+        self.opt_pi = torch.optim.Adam(self.pi.parameters(), lr=cfg.lr, betas=tuple(cfg.pi_betas), eps=cfg.optimizer_eps)
+        self.opt_v = torch.optim.Adam(self.critic.parameters(), lr=cfg.lr, betas=tuple(cfg.critic_betas), eps=cfg.optimizer_eps)
 
         self._wm_full_graph_runner = None
         if cfg.wm_full_graph:
             if shared_learner is None:
                 from contactforge.learners.full_wm_graph import configure_optimizer
-
                 configure_optimizer(self)
             else:
                 self._wm_full_graph_skips = shared_learner._wm_full_graph_skips
@@ -156,22 +133,16 @@ class SequenceLearner:
 
         if cfg.shared_replay_pool_steps:
             from contactforge.learners.pooled_replay import GPUReplayPool
-
             if shared_learner is None:
                 pool = GPUReplayPool(
                     cfg.shared_replay_pool_steps * env.num_envs // cfg.shared_replay_page_steps,
-                    cfg.shared_replay_page_steps,
-                    self.device,
-                    num_joints=self.mdp.num_joints,
-                    context_dim=self.mdp.context_dim,
-                    num_actions=self.mdp.num_actions,
-                    num_objects=getattr(self.mdp, 'num_objects', 1),
+                    cfg.shared_replay_page_steps, self.device,
+                    num_joints=self.mdp.num_joints, context_dim=self.mdp.context_dim,
+                    num_actions=self.mdp.num_actions, num_objects=getattr(self.mdp, 'num_objects', 1),
                     replace_fraction=cfg.shared_replay_replace_fraction,
-                    min_pages=cfg.shared_replay_min_pages,
-                    seed=cfg.seed,
+                    min_pages=cfg.shared_replay_min_pages, seed=cfg.seed,
                     contact_dim=getattr(self.mdp, "state_contact_dim", 20),
-                    distance_dtype=cfg.replay_distance_dtype if cfg.wm_vertex_contact else None,
-                )
+                    distance_dtype=cfg.replay_distance_dtype if cfg.wm_vertex_contact else None)
             else:
                 pool = shared_learner.buffer.pool
             self.buffer = pool.sequence(env.num_envs)
@@ -223,14 +194,9 @@ class SequenceLearner:
         self._collection_policy_fn = self._compile(self.pi, enabled=compile_policy)
         if cfg.compile and env.backend == 'warp':
             from contactforge.envs.collection_step import evaluate
-
             env._evaluation_fn = self._compile(partial(evaluate, env.mdp))
-        self._reward_term_fn = self._compile(
-            self.world_model_env.reward_term, enabled=compile_policy
-        )
-        self._critic_input_fn = self._compile(
-            self.world_model_env.critic_input, enabled=compile_policy
-        )
+        self._reward_term_fn = self._compile(self.world_model_env.reward_term, enabled=compile_policy)
+        self._critic_input_fn = self._compile(self.world_model_env.critic_input, enabled=compile_policy)
         with (self.log_dir / "args.json").open("w", encoding="utf-8") as stream:
             json.dump(asdict(cfg), stream, indent=2)
         precision = dict(
@@ -280,19 +246,13 @@ class SequenceLearner:
         info = self._state_info()
         with torch.no_grad():
             features = self.mdp.critic_features(
-                unflatten_state(
-                    info["s"],
-                    getattr(self.mdp, "num_objects", 1),
-                    getattr(self.mdp, "state_contact_dim", 20),
-                ),
+                unflatten_state(info["s"], getattr(self.mdp, "num_objects", 1), getattr(self.mdp, "state_contact_dim", 20)),
                 info["f"],
                 self.mdp.normalize_context(info["xi"]),
             )
-        return int(
-            features.shape[-1]
-            + self.mdp.goal_frame_dim * self.cfg.goal_frames
-            + self.critic_condition_dim
-        )
+        return int(features.shape[-1] + self.mdp.goal_frame_dim * self.cfg.goal_frames
+                   + self.critic_condition_dim)
+
 
     @torch.no_grad()
     def collect(self, n_steps: int) -> None:
@@ -310,11 +270,7 @@ class SequenceLearner:
     @torch.no_grad()
     def collection_action(self):
         info = self._state_info()
-        state = unflatten_state(
-            info["s"],
-            getattr(self.mdp, "num_objects", 1),
-            getattr(self.mdp, "state_contact_dim", 20),
-        )
+        state = unflatten_state(info["s"], getattr(self.mdp, "num_objects", 1), getattr(self.mdp, "state_contact_dim", 20))
         obs = self.mdp.add_noise(self.mdp.obs(state, info["a_prev"], info["xi"], info["f"]))
         fresh = info["ep_step"] == 0
         shifted = torch.cat((self.obs_hist[:, 1:], obs.unsqueeze(1)), 1)
@@ -335,18 +291,9 @@ class SequenceLearner:
         if self._bridged:
             transition = {key: value.to(self.device) for key, value in transition.items()}
         self.buffer.add(transition)
-        initial = unflatten_state(
-            transition["s"],
-            getattr(self.mdp, "num_objects", 1),
-            getattr(self.mdp, "state_contact_dim", 20),
-        )
-        next_state = unflatten_state(
-            transition["s1"],
-            getattr(self.mdp, "num_objects", 1),
-            getattr(self.mdp, "state_contact_dim", 20),
-        )
+        initial = unflatten_state(transition["s"], getattr(self.mdp, "num_objects", 1), getattr(self.mdp, "state_contact_dim", 20))
+        next_state = unflatten_state(transition["s1"], getattr(self.mdp, "num_objects", 1), getattr(self.mdp, "state_contact_dim", 20))
         from contactforge.tasks.contact.vertices import world_model_state
-
         initial = world_model_state(self.mdp, initial)
         self.wm.in_norm.update(
             self.wm.inputs(
@@ -369,10 +316,7 @@ class SequenceLearner:
         if iteration >= self.cfg.lr_decay_iters:
             return self.cfg.lr * self.cfg.lr_min_ratio
         return self.cfg.lr * (
-            self.cfg.lr_min_ratio
-            + (1 - self.cfg.lr_min_ratio)
-            * 0.5
-            * (1 + math.cos(math.pi * iteration / self.cfg.lr_decay_iters))
+            self.cfg.lr_min_ratio + (1 - self.cfg.lr_min_ratio) * 0.5 * (1 + math.cos(math.pi * iteration / self.cfg.lr_decay_iters))
         )
 
     def backward(self, loss, name):
@@ -381,7 +325,6 @@ class SequenceLearner:
     def optimizer_step(self, name, optimizer, module, policy=False, *, grad_norm=None, finite=None):
         if name == 'wm' and self.cfg.wm_full_graph:
             from contactforge.learners.full_wm_graph import optimizer_step
-
             self.optimizer_attempts[name] += 1
             return optimizer_step(self)
         self.optimizer_attempts[name] += 1
@@ -394,12 +337,7 @@ class SequenceLearner:
         updated = False
         if scaler.is_enabled():
             if name == 'pi' and self.pi_avg is not None:
-                updated = not any(
-                    value.item()
-                    for value in scaler._per_optimizer_states[id(optimizer)][
-                        'found_inf_per_device'
-                    ].values()
-                )
+                updated = not any(value.item() for value in scaler._per_optimizer_states[id(optimizer)]['found_inf_per_device'].values())
             if self.amp_sync_stats:
                 previous_scale = scaler.get_scale()
                 scaler.step(optimizer)
@@ -430,6 +368,7 @@ class SequenceLearner:
                 else:
                     group['lr'] = learning_rate
 
+
     def sync_amp_stats(self) -> dict[str, float | int]:
         if self.amp_sync_stats:
             return {
@@ -459,11 +398,8 @@ class SequenceLearner:
     def _checkpoint(self, include_optimizers: bool) -> dict[str, Any]:
         checkpoint = {
             "wm": self.wm.state_dict(),
-            "pi": (
-                self.pi_avg.module
-                if self.pi_avg is not None and self.pi_avg.n_averaged > 0
-                else self.pi
-            ).state_dict(),
+            "pi": (self.pi_avg.module if self.pi_avg is not None and self.pi_avg.n_averaged > 0
+                   else self.pi).state_dict(),
             "iteration": self.iteration,
             "wall_time": self.wall_time,
             "sim_steps": self.sim_steps,
@@ -484,9 +420,7 @@ class SequenceLearner:
             checkpoint['motions'] = self.mdp.motions.metadata
             checkpoint['action_reference'] = self.mdp.control.default_q.cpu().tolist()
         if getattr(self.mdp, 'position_curriculum', None) is not None:
-            checkpoint['position_failure_threshold_m'] = float(
-                self.mdp.position_curriculum.threshold
-            )
+            checkpoint['position_failure_threshold_m'] = float(self.mdp.position_curriculum.threshold)
         if include_optimizers:
             self.sync_amp_stats()
             checkpoint.update(
@@ -541,7 +475,6 @@ class SequenceLearner:
                 group.update(lr=self.cfg.lr, betas=tuple(betas), eps=self.cfg.optimizer_eps)
         if restore_wm:
             from contactforge.learners.full_wm_graph import restore_optimizer_mode
-
             restore_optimizer_mode(self, checkpoint.get('wm_full_graph_skips', 0))
         for name, scaler in self.scalers.items():
             if name == 'wm' and not restore_wm:
@@ -551,15 +484,9 @@ class SequenceLearner:
                 scaler.load_state_dict(state)
         self.amp_skipped.update(checkpoint.get("amp_skipped", {}))
         for name, optimizer in (('wm', self.opt_wm), ('pi', self.opt_pi), ('v', self.opt_v)):
-            steps = max(
-                (int(value.get('step', 0)) for value in optimizer.state.values()), default=0
-            )
-            self.optimizer_attempts[name] = checkpoint.get('optimizer_attempts', {}).get(
-                name, steps + self.amp_skipped[name]
-            )
-            self.optimizer_nonfinite_skips[name] = checkpoint.get(
-                'optimizer_nonfinite_skips', {}
-            ).get(name, 0)
+            steps = max((int(value.get('step', 0)) for value in optimizer.state.values()), default=0)
+            self.optimizer_attempts[name] = checkpoint.get('optimizer_attempts', {}).get(name, steps + self.amp_skipped[name])
+            self.optimizer_nonfinite_skips[name] = checkpoint.get('optimizer_nonfinite_skips', {}).get(name, 0)
         for pending in self._amp_skipped_pending.values():
             pending.zero_()
         self.iteration = checkpoint["iteration"]
@@ -569,26 +496,20 @@ class SequenceLearner:
 
     def restore_critic(self, checkpoint):
         from copy import deepcopy
-
         state = dict(checkpoint['critic'])
         optimizer = checkpoint['opt_v']
         weight = state['net.0.weight']
-        if 'curriculum' in checkpoint and weight.shape[1] == self.critic.net[0].in_features + 7:
+        if ('curriculum' in checkpoint
+                and weight.shape[1] == self.critic.net[0].in_features + 7):
             start = self.critic.net[0].in_features - self.critic_condition_dim
-            keep = torch.cat(
-                (
-                    torch.arange(start, device=weight.device),
-                    torch.arange(start + 7, weight.shape[1], device=weight.device),
-                )
-            )
+            keep = torch.cat((torch.arange(start, device=weight.device),
+                              torch.arange(start + 7, weight.shape[1], device=weight.device)))
             state['net.0.weight'] = weight.index_select(1, keep)
             optimizer = deepcopy(optimizer)
             parameter = optimizer['param_groups'][0]['params'][0]
             for key, value in optimizer['state'].get(parameter, {}).items():
                 if isinstance(value, torch.Tensor) and value.shape == weight.shape:
-                    optimizer['state'][parameter][key] = value.index_select(
-                        1, keep.to(value.device)
-                    )
+                    optimizer['state'][parameter][key] = value.index_select(1, keep.to(value.device))
         self.critic.load_state_dict(state)
         self.opt_v.load_state_dict(optimizer)
 

@@ -41,10 +41,7 @@ def split_distances(transition, fields):
     width = fields['s'][0]
     for state, distance in (('s', 'd'), ('s1', 'd1')):
         if state in result:
-            result[state], result[distance] = (
-                transition[state][..., :width],
-                transition[state][..., width:],
-            )
+            result[state], result[distance] = transition[state][..., :width], transition[state][..., width:]
     return result
 
 
@@ -82,9 +79,7 @@ class ReplayBuffer:
             self.pinned = self.pinned and pin_memory
         self.pin_host = self.sample_device.type == 'cuda' and pin_memory is not False
         self.write_event = None
-        self.fields = _make_fields(
-            num_joints, context_dim, num_actions, num_objects, contact_dim, distance_dtype
-        )
+        self.fields = _make_fields(num_joints, context_dim, num_actions, num_objects, contact_dim, distance_dtype)
         self.data = {}
         for key, (shape, dtype) in self.fields.items():
             field_shape = (T, N) + ((shape,) if isinstance(shape, int) else shape)
@@ -104,10 +99,8 @@ class ReplayBuffer:
         self._ready()
         if device.type == 'cpu':
             if self.host_data is None:
-                self.host_data = {
-                    key: torch.empty_like(value, device='cpu', pin_memory=self.pin_host)
-                    for key, value in self.data.items()
-                }
+                self.host_data = {key: torch.empty_like(value, device='cpu', pin_memory=self.pin_host)
+                                  for key, value in self.data.items()}
                 rows = list(range(self.T))
             else:
                 rows = sorted(self.dirty_rows)
@@ -119,26 +112,22 @@ class ReplayBuffer:
                     spans.append((row, row + 1))
             for key, value in self.data.items():
                 for start, stop in spans:
-                    self.host_data[key][start:stop].copy_(
-                        value[start:stop], non_blocking=self.pin_host
-                    )
+                    self.host_data[key][start:stop].copy_(value[start:stop], non_blocking=self.pin_host)
                     self.transfer_bytes += value[start:stop].numel() * value.element_size()
             if spans:
                 torch.cuda.current_stream(self.device).synchronize()
             self.data = self.host_data
             self.dirty_rows.clear()
         elif self.device.type == 'cpu':
-            self.host_data = {
-                key: value if not self.pin_host or value.is_pinned() else value.pin_memory()
-                for key, value in self.data.items()
-            }
+            self.host_data = {key: value if not self.pin_host or value.is_pinned() else value.pin_memory()
+                              for key, value in self.data.items()}
             data = {}
             for key, value in self.host_data.items():
                 target = torch.empty_like(value, device=device)
                 if self.size < self.T:
                     target.zero_()
-                target[: self.size].copy_(value[: self.size], non_blocking=self.pin_host)
-                self.transfer_bytes += value[: self.size].numel() * value.element_size()
+                target[:self.size].copy_(value[:self.size], non_blocking=self.pin_host)
+                self.transfer_bytes += value[:self.size].numel() * value.element_size()
                 data[key] = target
             self.data = data
         else:

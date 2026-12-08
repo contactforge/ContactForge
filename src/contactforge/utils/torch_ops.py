@@ -39,10 +39,10 @@ def scalars_to_host(metrics):
 def clip_grad_norm(parameters, max_norm):
     gradients = [p.grad for p in parameters if p.grad is not None]
     if not gradients:
-        return torch.tensor(0.0, dtype=torch.float64)
+        return torch.tensor(0., dtype=torch.float64)
 
     norm = torch.stack([g.to(torch.float64).norm() for g in gradients]).norm()
-    scale = (max_norm / (norm + 1e-6)).clamp(max=1.0)
+    scale = (max_norm / (norm + 1e-6)).clamp(max=1.)
     for gradient in gradients:
         gradient.mul_(scale.to(gradient.dtype))
     return norm

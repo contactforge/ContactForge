@@ -2,7 +2,8 @@ import math
 import torch
 
 
-DEFAULTS = dict(enabled=False, start_m=0.06, end_m=0.02, start_iteration=100, end_iteration=500)
+DEFAULTS = dict(enabled=False, start_m=.06, end_m=.02,
+                start_iteration=100, end_iteration=500)
 
 
 def validate(settings):
@@ -34,10 +35,8 @@ class PositionErrorCurriculum:
         value = self.fixed_threshold
         if self.settings['enabled']:
             first, last = self.settings['start_iteration'], self.settings['end_iteration']
-            fraction = min(1.0, max(0.0, (iteration - first) / (last - first)))
-            value = self.settings['start_m'] + fraction * (
-                self.settings['end_m'] - self.settings['start_m']
-            )
+            fraction = min(1., max(0., (iteration - first) / (last - first)))
+            value = self.settings['start_m'] + fraction * (self.settings['end_m'] - self.settings['start_m'])
         self.threshold.fill_(value)
 
     def condition(self, frames):

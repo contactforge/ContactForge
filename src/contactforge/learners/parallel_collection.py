@@ -17,10 +17,8 @@ def lanes(learners, count):
 @torch.no_grad()
 def collect(learners, steps, count=2):
     from contactforge.utils.warp_graph import _Workspace
-
-    if count != 2 or any(
-        r.env.backend != 'warp' or r._bridged or r.mdp.collision is not None for r in learners
-    ):
+    if count != 2 or any(r.env.backend != 'warp' or r._bridged or r.mdp.collision is not None
+                         for r in learners):
         raise ValueError('Two-lane collection requires Warp, shared device and signed contact')
     queues = lanes(learners, count)
     if not queues[1]:
@@ -34,24 +32,16 @@ def collect(learners, steps, count=2):
     torch.cuda.empty_cache()
     wp = learners[0].env.wp
     streams = [learners[0].env.torch_stream, torch.cuda.Stream(device=device)]
-    workspaces = [learners[0].env.warp_workspace, _Workspace(wp, str(device), size_classes=True)]
+    workspaces = [learners[0].env.warp_workspace,
+                  _Workspace(wp, str(device), size_classes=True)]
     saved = []
     try:
         for lane, queue in enumerate(queues):
             streams[lane].wait_stream(current)
             for learner in queue:
                 env = learner.env
-                saved.append(
-                    (
-                        env,
-                        env.torch_stream,
-                        env.stream,
-                        env.warp_workspace,
-                        env.step_graphs,
-                        env.reset_graph,
-                        env.graph,
-                    )
-                )
+                saved.append((env, env.torch_stream, env.stream, env.warp_workspace,
+                              env.step_graphs, env.reset_graph, env.graph))
                 if lane:
                     env.torch_stream = streams[lane]
                     env.stream = wp.stream_from_torch(streams[lane])

@@ -33,7 +33,6 @@ def solid_points(model, geom):
     kind, size = model.geom_type[geom], model.geom_size[geom]
     if kind == mujoco.mjtGeom.mjGEOM_MESH:
         from contactforge.tasks.robot.collision_hulls import hull_vertices
-
         return hull_vertices(model, model.geom_dataid[geom])
     extent = size.copy()
     if kind == mujoco.mjtGeom.mjGEOM_SPHERE:
@@ -65,12 +64,8 @@ def inside_solid(points, model, geom):
 
     planes = ConvexHull(solid_points(model, geom)).equations.astype(np.float32)
     normal, offset = torch.from_numpy(planes[:, :3].copy()), torch.from_numpy(planes[:, 3].copy())
-    return np.concatenate(
-        [
-            ((torch.from_numpy(p) @ normal.T + offset).amax(-1) < 0).numpy()
-            for p in np.array_split(points, max(1, len(points) // 2048))
-        ]
-    )
+    return np.concatenate([((torch.from_numpy(p) @ normal.T + offset).amax(-1) < 0).numpy()
+                           for p in np.array_split(points, max(1, len(points) // 2048))])
 
 
 class SignedContact:
@@ -96,16 +91,12 @@ class SignedContact:
         if key not in _CACHE:
             _CACHE[key] = self.build(model, path, resolution)
         self.fields, self.lo, self.hi, self.patch_geoms, self.region_slots, self.valid = _CACHE[key]
-        self.groups = [
-            sorted(set(self.patch_geoms[slots[valid]].tolist()))
-            for slots, valid in zip(self.region_slots, self.valid)
-        ]
+        self.groups = [sorted(set(self.patch_geoms[slots[valid]].tolist()))
+                       for slots, valid in zip(self.region_slots, self.valid)]
         self.slot_fields = self.fields[self.region_slots.flatten()].contiguous()
         self.body_ids = torch.tensor(model.geom_bodyid.copy(), device=device, dtype=torch.long)
         self.geom_p = torch.tensor(model.geom_pos.copy(), device=device, dtype=torch.float32)
-        self.geom_r = quat_to_mat(
-            torch.tensor(model.geom_quat.copy(), device=device, dtype=torch.float32)
-        )
+        self.geom_r = quat_to_mat(torch.tensor(model.geom_quat.copy(), device=device, dtype=torch.float32))
 
     def build(self, model, path, resolution):
         wp.init()
@@ -116,42 +107,26 @@ class SignedContact:
             for i, geom in enumerate(geoms):
                 vertices = archive[f'vertices_{i}'].astype(np.float32)
                 solid = solid_points(model, geom)
-                lo = np.minimum(vertices.min(0), solid.min(0)).astype(np.float32) - 0.02
-                hi = np.maximum(vertices.max(0), solid.max(0)).astype(np.float32) + 0.02
+                lo = np.minimum(vertices.min(0), solid.min(0)).astype(np.float32) - .02
+                hi = np.maximum(vertices.max(0), solid.max(0)).astype(np.float32) + .02
                 x, y, z = [np.linspace(a, b, resolution, dtype=np.float32) for a, b in zip(lo, hi)]
                 zz, yy, xx = np.meshgrid(z, y, x, indexing='ij')
                 points = np.stack((xx, yy, zz), -1).reshape(-1, 3)
-                mesh = wp.Mesh(
-                    points=wp.array(vertices, dtype=wp.vec3, device=str(self.device)),
-                    indices=wp.array(
-                        archive[f'faces_{i}'].ravel(), dtype=int, device=str(self.device)
-                    ),
-                )
+                mesh = wp.Mesh(points=wp.array(vertices, dtype=wp.vec3, device=str(self.device)),
+                               indices=wp.array(archive[f'faces_{i}'].ravel(), dtype=int, device=str(self.device)))
                 values = wp.empty(len(points), dtype=wp.float32, device=str(self.device))
-                wp.launch(
-                    patch_distance,
-                    dim=len(points),
-                    inputs=[mesh.id, wp.array(points, dtype=wp.vec3, device=str(self.device))],
-                    outputs=[values],
-                    device=str(self.device),
-                )
+                wp.launch(patch_distance, dim=len(points),
+                          inputs=[mesh.id, wp.array(points, dtype=wp.vec3, device=str(self.device))],
+                          outputs=[values], device=str(self.device))
                 distance = values.numpy()
                 distance[inside_solid(points, model, geom)] *= -1
                 fields.append(distance.reshape(resolution, resolution, resolution))
                 lower.append(lo)
                 upper.append(hi)
-
         def tensor(value, dtype=torch.float32):
             return torch.tensor(np.asarray(value), device=self.device, dtype=dtype)
-
-        return (
-            tensor(fields)[:, None],
-            tensor(lower),
-            tensor(upper),
-            tensor(geoms, torch.long),
-            tensor(groups.clip(min=0), torch.long),
-            tensor(groups >= 0, torch.bool),
-        )
+        return (tensor(fields)[:, None], tensor(lower), tensor(upper), tensor(geoms, torch.long),
+                tensor(groups.clip(min=0), torch.long), tensor(groups >= 0, torch.bool))
 
     def gaps(self, state, kin, active, targets, cutoff, poses=None):
         shape = state[4].shape[:-1]
@@ -163,17 +138,9 @@ class SignedContact:
         geoms = self.patch_geoms[slots]
         bodies = self.body_ids[geoms]
         rotation = geometry_matmul(rotations[:, bodies], self.geom_r[geoms])
-        origin = positions[:, bodies] + (
-            geometry_matmul(rotations[:, bodies], self.geom_p[geoms, :, None])
-        ).squeeze(-1)
-        target = (
-            targets.reshape(-1, 20, 3)[:, :, None]
-            .expand(-1, -1, self.region_slots.shape[1], -1)
-            .flatten(1, 2)
-        )
-        local = (geometry_matmul(rotation.transpose(-1, -2), (target - origin)[..., None])).squeeze(
-            -1
-        )
+        origin = positions[:, bodies] + (geometry_matmul(rotations[:, bodies], self.geom_p[geoms, :, None])).squeeze(-1)
+        target = targets.reshape(-1, 20, 3)[:, :, None].expand(-1, -1, self.region_slots.shape[1], -1).flatten(1, 2)
+        local = (geometry_matmul(rotation.transpose(-1, -2), (target - origin)[..., None])).squeeze(-1)
         lo, hi = self.lo[slots], self.hi[slots]
         clipped = torch.maximum(lo, torch.minimum(hi, local))
         grid = (2 * (clipped - lo) / (hi - lo) - 1).permute(1, 0, 2)[:, None, None]
@@ -186,7 +153,7 @@ class SignedContact:
         chosen = score.argmin(-1, keepdim=True)
         distance = distance.gather(-1, chosen).squeeze(-1)
         distance = torch.where(self.valid.any(-1), distance.clamp(-cutoff, cutoff), cutoff)
-        return torch.where(active.reshape(-1, 20), distance, 0.0).reshape(*shape, 20)
+        return torch.where(active.reshape(-1, 20), distance, 0.).reshape(*shape, 20)
 
 
 def contact_quality(distance, scale, tolerance, penetration_scale):

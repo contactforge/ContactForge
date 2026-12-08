@@ -1,11 +1,10 @@
-from dataclasses import dataclass, fields
+from dataclasses import asdict, dataclass, fields
 
 
 from contactforge.tasks.env_cfgs import RewardCfg
 
-PEN_SUCCESS_DEFAULTS = dict(
-    pen_position_m=0.02, pen_rotation_deg=30.0, position_from_termination=False
-)
+PEN_SUCCESS_DEFAULTS = dict(pen_position_m=0.02, pen_rotation_deg=30.0,
+                            position_from_termination=False)
 
 
 @dataclass
@@ -18,10 +17,10 @@ class LearningConfig:
     replay_distance_dtype: str | None = None
     shared_replay_pool_steps: int = 0
     shared_replay_page_steps: int = 32
-    shared_replay_replace_fraction: float = 0.25
+    shared_replay_replace_fraction: float = .25
     shared_replay_min_pages: int = 64
-    policy_reference_fraction: float = 0.15
-    policy_latest_fraction: float = 0.425
+    policy_reference_fraction: float = .15
+    policy_latest_fraction: float = .425
     pool_physics: bool = False
     collection_lanes: int = 1
     bound_ccd_workspace: bool = False
@@ -94,9 +93,48 @@ class RunConfig(LearningConfig, RewardCfg):
     hand_motion_limits: bool = True
     hard_joint_limits: bool = True
     hard_velocity_limits: bool = True
+    hand_velocity_scale: float = 0.8
+    hand_torque_scale: float = 0.8
+    hand_acceleration_time: float | None = None
+    hand_acceleration_limit: float | None = None
     w_hand_velocity: float = 0.0
+    w_hand_acceleration: float = 0.0
     reward_profile: str = "baseline"
+    hand_weight: float = 1.0
+    pen_weight: float = 2.0
+    w_action_rate: float = -0.1
+    action_rate_reference_dt: float = 1 / 400
+    wrist_pos_multiplier: float = 1.0
+    wrist_tracking_kernel: str = "exponential"
+    wrist_velocity_tracking: bool = False
+    wrist_linvel_std: float = 0.2
+    wrist_angvel_std: float = 2.0
+    finger_vel_std: float = 3.0
+    w_wrist_linvel: float = 0.25
+    w_wrist_angvel: float = 0.25
+    w_finger_vel: float = 0.25
+    contact_tracking: bool = False
+    contact_surface: str = "body15"
+    contact_hand_fraction: float = 0.2
+    contact_gap_tolerance: float = 0.0005
+    contact_gap_std: float = 0.005
+    physical_constraints: bool = False
+    collision_mode: str = "mesh"
+    collision_batch_size: int = 0
+    ignore_wrist_table_penetration: bool = False
+    joint_limit_fraction: float = 0.9
+    w_joint_limit: float = -2.0
+    w_hard_joint_limit: float = -2.0
+    w_penetration: float = -2.0
+    penetration_tolerance: float = 0.0005
+    penetration_scale: float = 0.005
     ckpt_every: int = 500
+    replay_device: str | None = None
+    wm_microbatch: int = 0
+    pi_microbatch: int = 0
+    critic_microbatch: int = 0
+    release_cuda_cache_before_collect: bool = False
+    reuse_frozen_wm_weights: bool = False
     wm_window: int = 8 * TIME_SCALE
     horizon: int = 32 * TIME_SCALE
     hist_stride: int = TIME_SCALE
@@ -108,31 +146,22 @@ class RunConfig(LearningConfig, RewardCfg):
     utd: float = 0.4 / TIME_SCALE
     from_start_fraction: float = 1.0
     start_frame: int = 0
+    terminate_pen_only: bool = False
     max_episode_steps: int | None = None
 
     def reward_config(self):
         from contactforge.tasks.env_cfgs import RewardCfg
 
-        return RewardCfg(
-            **{
-                field.name: self.reward_profile
-                if field.name == "profile"
-                else getattr(self, field.name)
-                for field in fields(RewardCfg)
-            }
-        )
+        return RewardCfg(**{
+            field.name: self.reward_profile if field.name == "profile" else getattr(self, field.name)
+            for field in fields(RewardCfg)
+        })
 
     @classmethod
     def from_checkpoint(cls, args: dict):
-        args = {
-            key: value
-            for key, value in args.items()
-            if key not in ('hand_limits_file', 'z_dim', 'policy_hidden')
-        }
+        args = {key: value for key, value in args.items() if key not in ('hand_limits_file', 'z_dim', 'policy_hidden')}
         if args.pop('wm_spherical_invariant', False):
-            raise ValueError(
-                'Checkpoint uses the removed rotation-invariant world model; start a new run'
-            )
+            raise ValueError('Checkpoint uses the removed rotation-invariant world model; start a new run')
 
         return cls(
             **{

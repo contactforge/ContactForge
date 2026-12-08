@@ -46,12 +46,8 @@ class PenCollision:
         for a in range(model.ngeom):
             for b in range(model.ngeom):
                 pair = tuple(sorted((kind[a], kind[b])))
-                pairs = ((0, 1), (0, 0), (0, 2), (1, 2)) + (
-                    ((1, 1),) if self.num_objects > 1 else ()
-                )
-                if pair in pairs and (
-                    pair != (1, 1) or model.geom_bodyid[a] != model.geom_bodyid[b]
-                ):
+                pairs = ((0, 1), (0, 0), (0, 2), (1, 2)) + (((1, 1),) if self.num_objects > 1 else ())
+                if pair in pairs and (pair != (1, 1) or model.geom_bodyid[a] != model.geom_bodyid[b]):
                     pair_group[a, b] = pairs.index(pair)
         if ignore_wrist_table_penetration:
             wrist_names = set(hand.values["wrist_collision_geoms"])
@@ -89,12 +85,8 @@ class PenCollision:
             )
         if not self.compact_contacts:
             self.warp_groups = wp.from_torch(self.pair_group)
-            dense_depth = wp.zeros(
-                nworld * self.num_groups, dtype=wp.float32, device=str(self.device)
-            )
-            dense_selected = wp.empty(
-                nworld * self.num_groups, dtype=wp.int32, device=str(self.device)
-            )
+            dense_depth = wp.zeros(nworld * self.num_groups, dtype=wp.float32, device=str(self.device))
+            dense_selected = wp.empty(nworld * self.num_groups, dtype=wp.int32, device=str(self.device))
         else:
             dense_depth = dense_selected = None
         self._warp_contexts[nworld] = [
@@ -140,32 +132,19 @@ class PenCollision:
             poses = wp.to_torch(d.qpos)
             poses[: len(qpos)].copy_(qpos)
             poses[len(qpos) :].copy_(qpos[:1].expand(nworld - len(qpos), -1))
-
             def query():
                 mjw.kinematics(self.warp_model, d)
                 mjw.collision(self.warp_model, d)
                 if not self.compact_contacts:
-                    from contactforge.tasks.collision.reduction import (
-                        deepest_contacts,
-                        first_deepest_witness,
-                    )
+                    from contactforge.tasks.collision.reduction import deepest_contacts, first_deepest_witness
 
                     dense_depth.zero_()
                     dense_selected.fill_(d.naconmax)
-                    inputs = [
-                        d.nacon,
-                        d.contact.worldid,
-                        d.contact.geom,
-                        d.contact.dist,
-                        self.warp_groups,
-                        nworld,
-                        self.num_groups,
-                        dense_depth,
-                    ]
+                    inputs = [d.nacon, d.contact.worldid, d.contact.geom, d.contact.dist,
+                              self.warp_groups, nworld, self.num_groups, dense_depth]
                     wp.launch(deepest_contacts, dim=d.naconmax, inputs=inputs)
-                    wp.launch(
-                        first_deepest_witness, dim=d.naconmax, inputs=[*inputs, dense_selected]
-                    )
+                    wp.launch(first_deepest_witness, dim=d.naconmax,
+                              inputs=[*inputs, dense_selected])
 
             if self.use_cuda_graph:
                 if self.graph is None:
@@ -218,11 +197,7 @@ class PenCollision:
     def depths(self, state, kin, poses=None):
         p, r, _, _, q, _, _ = state
         shape = q.shape[:-1]
-        q, p, r = (
-            q.reshape(-1, q.shape[-1]),
-            p.reshape(-1, self.num_objects, 3),
-            r.reshape(-1, self.num_objects, 3, 3),
-        )
+        q, p, r = q.reshape(-1, q.shape[-1]), p.reshape(-1, self.num_objects, 3), r.reshape(-1, self.num_objects, 3, 3)
         result, slots, all_worlds, all_bodies, all_points, all_normals = [], [], [], [], [], []
         needs_grad = torch.is_grad_enabled() and (
             q.requires_grad or p.requires_grad or r.requires_grad
@@ -232,8 +207,7 @@ class PenCollision:
         with torch.no_grad():
             all_poses = (
                 torch.cat((q, torch.cat((p, mat_to_quat(r)), -1).flatten(-2)), -1).float()
-                if self.device.type == "cuda" and not self.compact_contacts
-                else None
+                if self.device.type == "cuda" and not self.compact_contacts else None
             )
             for offset in range(0, len(q), batch_size):
                 qc, pc, rc = (
@@ -241,13 +215,8 @@ class PenCollision:
                     p[offset : offset + batch_size],
                     r[offset : offset + batch_size],
                 )
-                pose = (
-                    all_poses[offset : offset + batch_size]
-                    if all_poses is not None
-                    else torch.cat(
-                        (qc, torch.cat((pc, mat_to_quat(rc)), -1).flatten(-2)), -1
-                    ).float()
-                )
+                pose = (all_poses[offset : offset + batch_size] if all_poses is not None
+                        else torch.cat((qc, torch.cat((pc, mat_to_quat(rc)), -1).flatten(-2)), -1).float())
                 if self.device.type == "cuda" and not self.compact_contacts:
                     depth, geom, point, normal = self._contacts(pose)
                     result.append(depth.to(q.dtype))
@@ -272,9 +241,7 @@ class PenCollision:
                     ids = torch.arange(len(slot), device=q.device)
                     sentinel = len(slot)
                     candidates = torch.where(-distance == depths[slot], ids, sentinel)
-                    chosen = torch.full(
-                        (len(qc) * self.num_groups,), sentinel, device=q.device, dtype=torch.long
-                    )
+                    chosen = torch.full((len(qc) * self.num_groups,), sentinel, device=q.device, dtype=torch.long)
                     chosen.scatter_reduce_(0, slot, candidates, reduce="amin")
                     active = torch.nonzero(chosen < sentinel).squeeze(-1)
                     selected = chosen[active]

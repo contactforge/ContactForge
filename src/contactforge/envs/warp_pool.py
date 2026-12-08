@@ -4,28 +4,15 @@ import torch
 
 
 class WarpScenePool:
-    state_fields = (
-        'qpos',
-        'qvel',
-        'act',
-        'time',
-        'qacc_warmstart',
-        'ctrl',
-        'qfrc_applied',
-        'xfrc_applied',
-        'mocap_pos',
-        'mocap_quat',
-        'eq_active',
-        'userdata',
-    )
+    state_fields = ('qpos', 'qvel', 'act', 'time', 'qacc_warmstart', 'ctrl',
+                    'qfrc_applied', 'xfrc_applied', 'mocap_pos', 'mocap_quat',
+                    'eq_active', 'userdata')
 
     def __init__(self):
         self.scenes = {}
 
     def key(self, env):
-        return json.dumps(
-            [env.mdp.physics_signature, env.num_envs, str(env.device)], sort_keys=True
-        )
+        return json.dumps([env.mdp.physics_signature, env.num_envs, str(env.device)], sort_keys=True)
 
     def find(self, env):
         return self.scenes.get(self.key(env))
