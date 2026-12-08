@@ -9,9 +9,14 @@ import torch.nn as nn
 from contactforge.tasks.task_spec import State
 from contactforge.tasks.contact.state import CONTACT_DIM
 from contactforge.utils.geometry import invariant_features, so3_exp, so3_log, yaw_mat, mat_to_6d
-from contactforge.representations import features, relative_state
 from contactforge.tasks.robot.control import Control
-from contactforge.tasks.robot.pose import pose_state, pose_deltas, root_rotation, root_angular_velocity, integrate_root, rotate
+from contactforge.tasks.robot.pose import (
+    pose_deltas,
+    root_rotation,
+    root_angular_velocity,
+    integrate_root,
+    rotate,
+)
 
 
 def mlp(
@@ -42,9 +47,9 @@ class ContactFusion(nn.Module):
         self.act = nn.SiLU()
 
     def forward(self, x):
-        physical = self.physical(x[..., :self.physical_dim])
-        contact = self.contact(x[..., self.physical_dim:])
-        return self.act((physical + contact) * (2 ** -0.5))
+        physical = self.physical(x[..., : self.physical_dim])
+        contact = self.contact(x[..., self.physical_dim :])
+        return self.act((physical + contact) * (2**-0.5))
 
 
 class DynamicsHeads(nn.Module):
@@ -69,7 +74,9 @@ def contact_mlp(physical_in, contact_dim, hidden, physical_out):
 
 
 class RunningNorm(nn.Module):
-    def __init__(self, dim: int, max_count: float | None = 2e8, eps: float = 1e-2, fixed_tail_dim: int = 0):
+    def __init__(
+        self, dim: int, max_count: float | None = 2e8, eps: float = 1e-2, fixed_tail_dim: int = 0
+    ):
         super().__init__()
         self.fixed_tail_dim = fixed_tail_dim
         dim -= fixed_tail_dim
@@ -86,7 +93,7 @@ class RunningNorm(nn.Module):
     def update(self, x: torch.Tensor) -> None:
         x = x.reshape(-1, x.shape[-1]).float()
         if self.fixed_tail_dim:
-            x = x[..., :-self.fixed_tail_dim]
+            x = x[..., : -self.fixed_tail_dim]
         batch_count = x.shape[0]
         batch_var, batch_mean = torch.var_mean(x, dim=0, unbiased=False)
         self.update_moments(batch_mean, batch_var, batch_count)
@@ -100,8 +107,11 @@ class RunningNorm(nn.Module):
         total = self.count + batch_count
         delta = batch_mean - self.mean
         mean = self.mean + delta * batch_count / total.clamp_min(1)
-        var = (self.var * self.count + batch_var * batch_count
-               + delta.square() * self.count * batch_count / total.clamp_min(1)) / total.clamp_min(1)
+        var = (
+            self.var * self.count
+            + batch_var * batch_count
+            + delta.square() * self.count * batch_count / total.clamp_min(1)
+        ) / total.clamp_min(1)
         self.mean.copy_(torch.where(active, mean, self.mean))
         self.var.copy_(torch.where(active, var, self.var))
         self.count.copy_(torch.where(active, total, self.count))
@@ -110,20 +120,22 @@ class RunningNorm(nn.Module):
     def update_masked(self, x, valid):
         x = x.reshape(-1, x.shape[-1]).float()
         if self.fixed_tail_dim:
-            x = x[..., :-self.fixed_tail_dim]
+            x = x[..., : -self.fixed_tail_dim]
         weights = valid.reshape(-1, 1).to(x.dtype)
         count = valid.to(torch.int64).sum()
         first = valid.reshape(-1).to(torch.int64).argmax().view(1, 1)
         origin = x.gather(0, first.expand(1, x.shape[-1]))[0]
-        centered = torch.where(weights.bool(), x - origin, 0.)
+        centered = torch.where(weights.bool(), x - origin, 0.0)
         mean = origin + centered.sum(0) / count.clamp_min(1)
-        var = torch.where(weights.bool(), (x - mean).square(), 0.).sum(0) / count.clamp_min(1)
+        var = torch.where(weights.bool(), (x - mean).square(), 0.0).sum(0) / count.clamp_min(1)
         self.update_moments(mean, var, count)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         if self.fixed_tail_dim:
-            normalized = (x[..., :-self.fixed_tail_dim] - self.mean) / torch.sqrt(self.var + self.eps**2)
-            return torch.cat((normalized, x[..., -self.fixed_tail_dim:]), -1)
+            normalized = (x[..., : -self.fixed_tail_dim] - self.mean) / torch.sqrt(
+                self.var + self.eps**2
+            )
+            return torch.cat((normalized, x[..., -self.fixed_tail_dim :]), -1)
         return (x - self.mean) / torch.sqrt(self.var + self.eps**2)
 
     def std(self) -> torch.Tensor:
@@ -218,7 +230,11 @@ class WorldModel(nn.Module):
         rotation_t = rotation.transpose(-1, -2)
         return torch.cat(
             (
-                (geometry_matmul(heading.transpose(-1, -2), (next_position - position).unsqueeze(-1))).squeeze(-1),
+                (
+                    geometry_matmul(
+                        heading.transpose(-1, -2), (next_position - position).unsqueeze(-1)
+                    )
+                ).squeeze(-1),
                 so3_log(geometry_matmul(rotation_t, next_rotation)),
                 (geometry_matmul(rotation_t, (next_lin_vel - lin_vel).unsqueeze(-1))).squeeze(-1),
                 (geometry_matmul(rotation_t, (next_ang_vel - ang_vel).unsqueeze(-1))).squeeze(-1),
@@ -250,8 +266,15 @@ class WorldModel(nn.Module):
         next_rotation = geometry_matmul(rotation, so3_exp(d_rotation))
         next_lin_vel = lin_vel + (geometry_matmul(rotation, d_lin_vel.unsqueeze(-1))).squeeze(-1)
         next_ang_vel = ang_vel + (geometry_matmul(rotation, d_ang_vel.unsqueeze(-1))).squeeze(-1)
-        result = (next_position, next_rotation, next_lin_vel, next_ang_vel,
-                  joint_pos + d_joint_pos, joint_vel + d_joint_vel, torch.sigmoid(logits))
+        result = (
+            next_position,
+            next_rotation,
+            next_lin_vel,
+            next_ang_vel,
+            joint_pos + d_joint_pos,
+            joint_vel + d_joint_vel,
+            torch.sigmoid(logits),
+        )
         return (result, logits) if return_contact_logits else result
 
     @staticmethod
@@ -269,12 +292,18 @@ class WorldModel(nn.Module):
         rotation_t = rotation.transpose(-1, -2)
         return torch.cat(
             (
-                (geometry_matmul(heading.transpose(-1, -2), (predicted_position - position).unsqueeze(-1))).squeeze(
+                (
+                    geometry_matmul(
+                        heading.transpose(-1, -2), (predicted_position - position).unsqueeze(-1)
+                    )
+                ).squeeze(-1),
+                so3_log(geometry_matmul(rotation_t, predicted_rotation)),
+                (geometry_matmul(rotation_t, (predicted_lin_vel - lin_vel).unsqueeze(-1))).squeeze(
                     -1
                 ),
-                so3_log(geometry_matmul(rotation_t, predicted_rotation)),
-                (geometry_matmul(rotation_t, (predicted_lin_vel - lin_vel).unsqueeze(-1))).squeeze(-1),
-                (geometry_matmul(rotation_t, (predicted_ang_vel - ang_vel).unsqueeze(-1))).squeeze(-1),
+                (geometry_matmul(rotation_t, (predicted_ang_vel - ang_vel).unsqueeze(-1))).squeeze(
+                    -1
+                ),
                 predicted_joint_pos - joint_pos,
                 predicted_joint_vel - joint_vel,
             ),
@@ -284,11 +313,19 @@ class WorldModel(nn.Module):
 
 def make_policy(mdp, cfg):
     from contactforge.joint_policy import JointPolicy
+
     if cfg.policy_kind != 'joint':
         raise ValueError('ContactForge uses JointPolicy; MLP policy checkpoints are not supported')
-    return JointPolicy(mdp.obs_dim, mdp.goal_frame_dim, mdp.num_actions,
-                       cfg.hist, cfg.goal_frames, cfg.joint_dim, cfg.joint_heads,
-                       cfg.joint_hidden)
+    return JointPolicy(
+        mdp.obs_dim,
+        mdp.goal_frame_dim,
+        mdp.num_actions,
+        cfg.hist,
+        cfg.goal_frames,
+        cfg.joint_dim,
+        cfg.joint_heads,
+        cfg.joint_hidden,
+    )
 
 
 class Critic(nn.Module):
@@ -314,9 +351,9 @@ class PenWorldModel(WorldModel):
         control_dt=1 / 400,
         joint_bounds=None,
         context_dim=5,
-        floor_position=(0., 0., 0.),
-        floor_normal=(0., 0., 1.),
-        gravity=(0., 0., -9.81),
+        floor_position=(0.0, 0.0, 0.0),
+        floor_normal=(0.0, 0.0, 1.0),
+        gravity=(0.0, 0.0, -9.81),
         reference_contact=False,
         signed_contact=False,
         relative_reference=False,
@@ -338,10 +375,14 @@ class PenWorldModel(WorldModel):
 
         self.physical_in_dim = 16 + 2 * self.num_joints + len(control.default_q) + context_dim
         self.in_dim = self.physical_in_dim + (1 if distance_contact else 2) * self.contact_dim
-        for name, value in (('floor_position', floor_position), ('floor_normal', floor_normal),
-                            ('gravity', gravity)):
-            self.register_buffer(name, torch.as_tensor(value, dtype=torch.float32).detach().clone(),
-                                 persistent=False)
+        for name, value in (
+            ('floor_position', floor_position),
+            ('floor_normal', floor_normal),
+            ('gravity', gravity),
+        ):
+            self.register_buffer(
+                name, torch.as_tensor(value, dtype=torch.float32).detach().clone(), persistent=False
+            )
         self.out_dim = 12 + 2 * self.num_joints + self.contact_dim
         self.control = control
 
@@ -358,7 +399,9 @@ class PenWorldModel(WorldModel):
             )
         self.control_dt = control_dt
         if distance_contact:
-            self.net = contact_mlp(self.physical_in_dim, contact_dim, hidden, self.out_dim - contact_dim)
+            self.net = contact_mlp(
+                self.physical_in_dim, contact_dim, hidden, self.out_dim - contact_dim
+            )
         else:
             self.net = mlp(self.in_dim, hidden, self.out_dim, act=nn.SiLU, layer_norm=True)
             nn.init.zeros_(self.net[-1].weight)
@@ -372,45 +415,80 @@ class PenWorldModel(WorldModel):
         wrist_velocity = qd[..., :3]
         wrist_omega = root_angular_velocity(q[..., 3:6], qd[..., 3:6])
 
-        object_state = torch.cat((rotate(inverse, p - q[..., :3]),
-                                  mat_to_6d(geometry_matmul(inverse, r)),
-                                  rotate(inverse, v - wrist_velocity),
-                                  rotate(inverse, w - wrist_omega)), -1)
-        hand_state = torch.cat((q[..., 6:], rotate(inverse, wrist_velocity),
-                                rotate(inverse, wrist_omega), qd[..., 6:]), -1)
+        object_state = torch.cat(
+            (
+                rotate(inverse, p - q[..., :3]),
+                mat_to_6d(geometry_matmul(inverse, r)),
+                rotate(inverse, v - wrist_velocity),
+                rotate(inverse, w - wrist_omega),
+            ),
+            -1,
+        )
+        hand_state = torch.cat(
+            (
+                q[..., 6:],
+                rotate(inverse, wrist_velocity),
+                rotate(inverse, wrist_omega),
+                qd[..., 6:],
+            ),
+            -1,
+        )
 
         height = ((q[..., :3] - self.floor_position) * self.floor_normal).sum(-1, keepdim=True)
-        scene = torch.cat((height, rotate(inverse, self.floor_normal),
-                           rotate(inverse, self.gravity)), -1)
+        scene = torch.cat(
+            (height, rotate(inverse, self.floor_normal), rotate(inverse, self.gravity)), -1
+        )
         action = self.control.effective_action(action)
         target = self.control.default_q[:6] + self.control.action_scale[:6] * action[..., :6]
-        local_action = torch.cat((rotate(inverse, target[..., :3] - q[..., :3]),
-                                  so3_log(geometry_matmul(inverse, root_rotation(target[..., 3:6])))), -1)
+        local_action = torch.cat(
+            (
+                rotate(inverse, target[..., :3] - q[..., :3]),
+                so3_log(geometry_matmul(inverse, root_rotation(target[..., 3:6]))),
+            ),
+            -1,
+        )
         action = torch.cat((local_action / self.control.action_scale[:6], action[..., 6:]), -1)
-        contact = ((state[6] / self.distance_scale_m,) if self.distance_contact
-                   else (state[6], (1 - state[6]).clamp(0, 1)))
-        return torch.cat((object_state, hand_state, scene, action, normalized_context, *contact), -1)
+        contact = (
+            (state[6] / self.distance_scale_m,)
+            if self.distance_contact
+            else (state[6], (1 - state[6]).clamp(0, 1))
+        )
+        return torch.cat(
+            (object_state, hand_state, scene, action, normalized_context, *contact), -1
+        )
 
     @staticmethod
     def legacy_targets(state, next_state):
         p, r, v, w, q, qd = state[:6]
         pn, rn, vn, wn, qn, qdn = next_state[:6]
         return torch.cat(
-            (pn - p, so3_log(geometry_matmul(r.transpose(-1, -2), rn)), vn - v, wn - w, qn - q, qdn - qd), -1
+            (
+                pn - p,
+                so3_log(geometry_matmul(r.transpose(-1, -2), rn)),
+                vn - v,
+                wn - w,
+                qn - q,
+                qdn - qd,
+            ),
+            -1,
         )
 
     def targets(self, state, next_state):
-        return pose_deltas(state, next_state) if self.relative_pose else self.legacy_targets(state, next_state)
+        return (
+            pose_deltas(state, next_state)
+            if self.relative_pose
+            else self.legacy_targets(state, next_state)
+        )
 
     def state_error(self, predicted_state, state):
         return self.targets(state, predicted_state)
 
     def step(self, state, action, normalized_context, return_contact_logits=False):
         prediction = run_mlp(self.net, self.in_norm(self.inputs(state, action, normalized_context)))
-        logits = prediction[..., -self.contact_dim:]
+        logits = prediction[..., -self.contact_dim :]
         if self.distance_contact:
             logits = state[6] + self.distance_scale_m * logits
-        delta = prediction[..., :-self.contact_dim] * self.out_norm.std() + self.out_norm.mean
+        delta = prediction[..., : -self.contact_dim] * self.out_norm.std() + self.out_norm.mean
         result = self.integrate(state, delta, logits, normalized_context)
         return (result, logits) if return_contact_logits else result
 
@@ -435,7 +513,12 @@ class PenWorldModel(WorldModel):
             )
             next_q = torch.cat((next_q[..., :6], fq), -1)
             next_qd = torch.cat((next_qd[..., :6], torch.where(outward, 0.0, fv)), -1)
-        contact = (logits if self.distance_contact else
-                   logits.clamp(-1., 1.) if self.signed_contact else torch.sigmoid(logits))
+        contact = (
+            logits
+            if self.distance_contact
+            else logits.clamp(-1.0, 1.0)
+            if self.signed_contact
+            else torch.sigmoid(logits)
+        )
         result = (p + dp, geometry_matmul(r, so3_exp(dr)), v + dv, w + dw, next_q, next_qd, contact)
         return result

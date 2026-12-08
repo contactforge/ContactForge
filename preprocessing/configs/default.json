@@ -1,132 +1,18 @@
 {
   "hand": "wuji_hand2_2",
-  "experiments": {},
-  "runtime": {
-    "device": "cuda:0",
-    "backend": "warp",
-    "num_envs": 4096,
-    "wm_microbatch": 0,
-    "pi_microbatch": 0,
-    "critic_microbatch": 0,
-    "ik_device": "cpu",
-    "amp": "bf16",
-    "compile": true,
-    "nconmax": 512,
-    "njmax": 2048,
-    "collision_batch_size": 0
-  },
   "rate": {
     "physics_hz": 1000,
     "hz": 400
   },
+  "runtime": {
+    "device": "cuda:0",
+    "ik_device": "cpu"
+  },
   "paths": {
-    "dataset_dir": null,
-    "data_root": "data/raw",
-    "contacts_root": "data/contact",
-    "task_dir": "tasks",
-    "sequence": "sequence.txt",
-    "output": "results"
-  },
-  "evaluation": {
-    "eval_every": 50,
-    "evaluation_enabled": true,
-    "early_stop_successes": 2
-  },
-  "success": {
-    "pen_position_m": 0.02,
-    "pen_rotation_deg": 30.0
-  },
-  "queue": {
-    "max_per_gpu": 1,
-    "memory_mb": 31488,
-    "reserve_mb": 256,
-    "poll_seconds": 10,
-    "retries": 3,
-    "evaluation_memory_mb": 1536,
-    "early_stop_successes": 2
-  },
-  "schedule": {
-    "iterations": 1000,
-    "iterations_per_second": 1500,
-    "minimum_iterations": 1000,
-    "baseline_seconds": 20
+    "contacts_root": "data/contact"
   },
   "saving": {
-    "ik_intermediates": true,
-    "prepared_intermediates": false,
-    "ckpt_every": 2000,
-    "log_every": 50,
-    "log_backend": "tensorboard"
-  },
-  "model": {
-    "policy_contact": false,
-    "relative_reference": true,
-    "relative_pose": true,
-    "policy_spherical_invariant": true,
-    "goal_frames": 10,
-    "hist": 10,
-    "hist_stride": 1,
-    "wm_hidden": [
-      2048,
-      2048,
-      2048
-    ],
-    "critic_hidden": [
-      256,
-      128
-    ],
-    "goal_stride": 1
-  },
-  "contact": {
-    "contact_cutoff_m": 0.005
-  },
-  "learning": {
-    "wm_contact_weight": 1.0,
-    "buffer_steps": 1000,
-    "utd": 0.4,
-    "horizon": 32,
-    "wm_window": 8,
-    "wm_batches": 20,
-    "wm_batch": 8192,
-    "pi_batch": 4096,
-    "lr": 0.0002,
-    "gamma": 0.99,
-    "lam": 0.95,
-    "action_noise": 0.0125,
-    "critic_epochs": 5,
-    "critic_minibatches": 0,
-    "no_critic": false,
-    "warmup_steps": 64,
-    "wm_only_iters": 500,
-    "lr_decay_iters": 250000,
-    "seed": 0,
-    "wm_betas": [
-      0.9,
-      0.999
-    ],
-    "pi_betas": [
-      0.9,
-      0.95
-    ],
-    "critic_betas": [
-      0.9,
-      0.999
-    ],
-    "optimizer_eps": 1e-08,
-    "grad_norm_clip": 1.0,
-    "grad_value_clip": 0.1,
-    "wm_error_floor": [
-      0.003,
-      0.005,
-      0.02,
-      0.05,
-      0.003,
-      0.05
-    ],
-    "lr_min_ratio": 0.03,
-    "norm_max_count": 200000000.0,
-    "norm_eps": 0.01,
-    "wm_output_norm_eps": 0.0001
+    "ik_intermediates": true
   },
   "ik": {
     "method": "pen_relative_fixed_tip",
@@ -176,83 +62,24 @@
     }
   },
   "reward": {
-    "reward_profile": "finger_geometry",
+    "hand_motion_limits": true,
+    "hard_joint_limits": true,
+    "hard_velocity_limits": true,
+    "w_hand_velocity": 0.0,
+    "profile": "finger_geometry",
     "hand_weight": 4.0,
-    "wrist_budget": 1.5,
-    "pen_weight": 2.0,
-    "w_action_rate": -0.1,
-    "action_rate_reference_dt": 0.02,
-    "wrist_pos_multiplier": 2.0,
     "wrist_tracking_kernel": "cauchy",
-    "wrist_velocity_tracking": true,
-    "wrist_linvel_std": 0.2,
-    "wrist_angvel_std": 2.0,
-    "finger_vel_std": 3.0,
-    "w_wrist_linvel": 0.25,
-    "w_wrist_angvel": 0.25,
-    "w_finger_vel": 0.5,
-    "contact_tracking": true,
-    "contact_surface": "semantic20",
-    "contact_hand_fraction": 0.2,
-    "contact_gap_tolerance": 0.0005,
-    "contact_gap_std": 0.005,
-    "finger_links_std": 0.03,
-    "finger_tips_std": 0.02,
-    "wrist_pos_std": 0.03,
-    "wrist_ori_std": 0.3,
-    "finger_pos_std": 0.3,
     "pen_pos_kernel": "cauchy",
     "pen_pos_std": 0.005,
-    "pen_axis_std": 0.3,
-    "pen_vel_std": 0.5,
-    "pen_axis_vel_std": 5.0,
-    "observation_noise": [
-      0.001,
-      0.01,
-      0.02,
-      0.05,
-      0.001,
-      0.01,
-      0.02,
-      0.1
-    ]
-  },
-  "constraints": {
+    "action_rate_reference_dt": 0.02,
+    "wrist_pos_multiplier": 2.0,
+    "wrist_velocity_tracking": true,
+    "w_finger_vel": 0.5,
+    "contact_tracking": true,
     "physical_constraints": true,
+    "collision_mode": "primitive",
     "ignore_wrist_table_penetration": true,
     "joint_limit_fraction": 1.0,
-    "w_joint_limit": -2.0,
-    "w_hard_joint_limit": -2.0,
-    "w_penetration": -2.0,
-    "penetration_tolerance": 0.0005,
-    "penetration_scale": 0.005,
-    "hand_motion_limits": true,
-    "hand_velocity_scale": 0.8,
-    "hand_torque_scale": 0.8,
-    "hard_velocity_limits": true,
-    "hard_joint_limits": true
-  },
-  "episode": {
-    "from_start_fraction": 1.0,
-    "terminate_pen_only": true,
-    "max_episode_seconds": 10.0,
-    "start_frame": 0,
-    "reset_sampling_weights": [
-      0.5,
-      0.4,
-      0.1
-    ],
-    "reset_difficulty_temperature": 25.0,
-    "reset_history_decay": 0.999,
-    "term_pen_pos": 0.15,
-    "position_error_curriculum": {
-      "enabled": true,
-      "start_m": 0.06,
-      "end_m": 0.02,
-      "start_iteration": 100,
-      "end_iteration": 500
-    },
-    "term_pen_axis": 1.0,
-    "soft_termination_width": 0.1
+    "terminate_pen_only": true
   }
 }

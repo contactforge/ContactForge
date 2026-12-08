@@ -64,7 +64,7 @@ class RewardCfg:
     contact_cutoff_m: float = DEFAULT_CUTOFF
     contact_tracking: bool = False
     no_contact_preserve_weights: bool = False
-    contact_surface: str = "body15"
+    contact_surface: str = "semantic20"
     contact_hand_fraction: float = 0.2
     contact_reference_penalty_fraction: float = 0.0
     contact_gap_tolerance: float = 0.0005
@@ -91,24 +91,43 @@ class RewardCfg:
 
     def __post_init__(self):
         from contactforge.tasks.position_curriculum import validate
+
         validate(self.position_error_curriculum)
         if self.wm_vertex_contact and (not self.contact_all_regions or self.policy_contact):
-            raise ValueError('Vertex WM requires all-region contact and contact-free policy observations')
-        if self.wm_vertex_contact and (self.contact_point_count < 1 or self.wm_distance_scale_m <= 0):
+            raise ValueError(
+                'Vertex WM requires all-region contact and contact-free policy observations'
+            )
+        if self.wm_vertex_contact and (
+            self.contact_point_count < 1 or self.wm_distance_scale_m <= 0
+        ):
             raise ValueError('Mapped point count and distance scale must be positive')
+        if self.contact_surface != "semantic20":
+            raise ValueError(
+                "Only semantic20 IK contacts are supported; WM contacts use mapped points"
+            )
         if self.contact_reference_penalty_fraction:
-            if not (0 <= self.contact_reference_penalty_fraction <= 1
-                    and self.contact_tracking and self.contact_all_regions
-                    and getattr(self, 'reward_profile', self.profile) == 'finger_geometry'):
+            if not (
+                0 <= self.contact_reference_penalty_fraction <= 1
+                and self.contact_tracking
+                and self.contact_all_regions
+                and getattr(self, 'reward_profile', self.profile) == 'finger_geometry'
+            ):
                 raise ValueError('Reference contact penalty requires all-region contact tracking')
         if self.contact_all_regions:
             if not self.signed_contact or self.contact_surface != 'semantic20':
                 raise ValueError('All-region contact requires signed semantic20 contact')
-            if (self.contact_region_samples < 1 or self.contact_sdf_resolution < 2
-                    or self.unexpected_contact_distance <= 0 or self.contact_penetration_scale <= 0
-                    or self.w_unexpected_contact > 0 or self.w_contact_penetration > 0):
+            if (
+                self.contact_region_samples < 1
+                or self.contact_sdf_resolution < 2
+                or self.unexpected_contact_distance <= 0
+                or self.contact_penetration_scale <= 0
+                or self.w_unexpected_contact > 0
+                or self.w_contact_penetration > 0
+            ):
                 raise ValueError('Invalid all-region contact distances or penalty weights')
-        if not (0 <= self.pen_position_fraction <= 1 and 0 <= self.pen_spherical_position_fraction <= 1):
+        if not (
+            0 <= self.pen_position_fraction <= 1 and 0 <= self.pen_spherical_position_fraction <= 1
+        ):
             raise ValueError("Object position reward fractions must be in [0, 1]")
         if self.pen_pos_kernel not in ("exponential", "cauchy"):
             raise ValueError(f"Unknown object position kernel: {self.pen_pos_kernel}")

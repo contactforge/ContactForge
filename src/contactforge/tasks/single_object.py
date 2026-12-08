@@ -56,12 +56,19 @@ class SingleObjectTask:
         self.device = torch.device(device)
         self.cfg = cfg or RewardCfg()
         from contactforge.tasks.position_curriculum import PositionErrorCurriculum
+
         self.position_curriculum = PositionErrorCurriculum(
-            self.cfg.position_error_curriculum, self.cfg.term_pen_pos, device)
+            self.cfg.position_error_curriculum, self.cfg.term_pen_pos, device
+        )
         self.relative_pose = self.cfg.relative_reference and self.cfg.relative_pose
         from contactforge.tasks.evaluation_state import DEFAULTS, SuccessTracker
-        self.evaluation_state = (SuccessTracker(self.motions, evaluation_settings)
-                           if evaluation_settings is not None and evaluation_settings.get('eval_every', DEFAULTS['eval_every']) else None)
+
+        self.evaluation_state = (
+            SuccessTracker(self.motions, evaluation_settings)
+            if evaluation_settings is not None
+            and evaluation_settings.get('eval_every', DEFAULTS['eval_every'])
+            else None
+        )
         hand_budget = 8 * self.cfg.hand_weight / (self.cfg.hand_weight + self.cfg.pen_weight)
         if self.cfg.wrist_budget is not None and not 0 < self.cfg.wrist_budget < hand_budget:
             raise ValueError('wrist_budget must be between zero and the total hand reward budget')
@@ -72,8 +79,10 @@ class SingleObjectTask:
             raise ValueError(self.cfg.profile)
         self.hand = hand or HandConfig.from_data(self.data_dir)
         model = load_scene(
-            self.data_dir / "scene.xml", self.cfg.ignore_wrist_table_penetration, self.hand,
-            self.cfg.collision_mesh_profile
+            self.data_dir / "scene.xml",
+            self.cfg.ignore_wrist_table_penetration,
+            self.hand,
+            self.cfg.collision_mesh_profile,
         )
         self.num_joints, self.finger_joint_ids = self.hand.validate(model)
         self.num_actions = model.nu
@@ -83,45 +92,65 @@ class SingleObjectTask:
         self.obs_dim += physical_dim
         floor = model.geom('floor')
         self.floor_position = torch.tensor(floor.pos.copy(), device=device, dtype=torch.float32)
-        self.floor_normal = quat_to_mat(torch.tensor(floor.quat.copy(), device=device,
-                                                    dtype=torch.float32))[..., :, 2]
+        self.floor_normal = quat_to_mat(
+            torch.tensor(floor.quat.copy(), device=device, dtype=torch.float32)
+        )[..., :, 2]
         self.gravity = torch.tensor(model.opt.gravity.copy(), device=device, dtype=torch.float32)
         self.goal_frame_dim = 21 + 2 * self.num_joints + policy_contact_dim
         if self.symmetry.discrete_only:
             self.goal_frame_dim += 9
         self.kin = HandKinematics(model, self.hand).to(device)
         from contactforge.tasks.robot.joint_limits import apply_model_position_limits
+
         control = json.loads((self.data_dir / "control.json").read_text())
         apply_model_position_limits(model, self.hand.values["name"], control)
         self.physics_signature = model_signature(model, bool(self.cfg.collision_mesh_profile))
         from contactforge.tasks.object_condition import friction_condition
+
         self.friction_condition = friction_condition(model, device)
         if self.cfg.wm_object_conditioning:
             from contactforge.tasks.object_condition import object_condition
-            self.object_condition = (object_condition(model, device) if self.cfg.wm_object_descriptor
-                                     else torch.empty(0, device=device))
+
+            self.object_condition = (
+                object_condition(model, device)
+                if self.cfg.wm_object_descriptor
+                else torch.empty(0, device=device)
+            )
         for directory in self.motions.paths[1:]:
             other_hand = HandConfig.from_data(directory)
-            other_model = load_scene(directory / 'scene.xml', self.cfg.ignore_wrist_table_penetration,
-                                     other_hand, self.cfg.collision_mesh_profile)
+            other_model = load_scene(
+                directory / 'scene.xml',
+                self.cfg.ignore_wrist_table_penetration,
+                other_hand,
+                self.cfg.collision_mesh_profile,
+            )
             other_control = json.loads((directory / 'control.json').read_text())
             apply_model_position_limits(other_model, other_hand.values['name'], other_control)
-            if (other_hand.values['name'] != self.hand.values['name']
-                    or model_signature(other_model, bool(self.cfg.collision_mesh_profile)) != self.physics_signature
-                    or AxialSymmetry(directory / 'symmetries.json', device).contract != self.symmetry.contract
-                    or not same_surfaces(self.data_dir, directory)):
-                raise ValueError(f'Trajectories must share the same hand, object, scene and contact regions: {directory}')
+            if (
+                other_hand.values['name'] != self.hand.values['name']
+                or model_signature(other_model, bool(self.cfg.collision_mesh_profile))
+                != self.physics_signature
+                or AxialSymmetry(directory / 'symmetries.json', device).contract
+                != self.symmetry.contract
+                or not same_surfaces(self.data_dir, directory)
+            ):
+                raise ValueError(
+                    f'Trajectories must share the same hand, object, scene and contact regions: {directory}'
+                )
             for key in ('action_scale', 'target_lower', 'target_upper'):
                 if not np.array_equal(control[key], other_control[key]):
                     raise ValueError(f'Trajectories have different control.{key}: {directory}')
 
         if self.motions.count > 1:
-            control['default_q'] = np.clip(position_control_map(model) @ model.qpos0[:self.num_joints],
-                                           control['target_lower'], control['target_upper']).tolist()
+            control['default_q'] = np.clip(
+                position_control_map(model) @ model.qpos0[: self.num_joints],
+                control['target_lower'],
+                control['target_upper'],
+            ).tolist()
         if action_reference is not None:
             control['default_q'] = action_reference
         elif self.cfg.relative_reference:
-            control['default_q'][:3] = [0., 0., 0.]
+            control['default_q'][:3] = [0.0, 0.0, 0.0]
         self.control = Control(control).to(device)
         assert len(self.control.default_q) == self.num_actions
         self.frequency = self.motions.frequency
@@ -140,7 +169,9 @@ class SingleObjectTask:
                 control_map=position_control_map(model),
             ).to(device)
         self.length = len(self.qpos)
-        self.state_contact_dim = self.cfg.contact_point_count if self.cfg.wm_vertex_contact else CONTACT_DIM
+        self.state_contact_dim = (
+            self.cfg.contact_point_count if self.cfg.wm_vertex_contact else CONTACT_DIM
+        )
         if self.cfg.wm_vertex_contact:
             self.state_contact_labels = torch.empty(self.length, 0, device=device, dtype=torch.bool)
             self.reference_contact = torch.empty(self.length, 0, device=device)
@@ -149,7 +180,9 @@ class SingleObjectTask:
                 'contact_labels20.npz', NAMES, 'contact', device, torch.bool
             )
             self.reference_contact = self.state_contact_labels * contact_strength(
-                self.motions.labels('contact_labels20.npz', NAMES, 'distance', device, torch.float32),
+                self.motions.labels(
+                    'contact_labels20.npz', NAMES, 'distance', device, torch.float32
+                ),
                 self.cfg.contact_cutoff_m,
             )
         self.reference = from_mujoco(self.qpos, self.qvel, self.reference_contact)
@@ -160,9 +193,10 @@ class SingleObjectTask:
         if self.cfg.wm_vertex_contact:
             self.contact_reference_offsets = torch.empty(self.length, 0, 3, device=device)
         else:
-            self.contact_reference_offsets = self.motions.labels(
-                'contact_labels20.npz', NAMES, 'world', device, torch.float32
-            ) - self.reference[0][:, None]
+            self.contact_reference_offsets = (
+                self.motions.labels('contact_labels20.npz', NAMES, 'world', device, torch.float32)
+                - self.reference[0][:, None]
+            )
         self._contact_model = model
         self._state_contact = None
         self._region_contact = None
@@ -171,10 +205,12 @@ class SingleObjectTask:
         if self.cfg.wm_vertex_contact:
             self.wm_contact_dim = self.vertex_contact_query().count
             self.vertex_supervision_mask = self.vertex_contact_query().supervision_mask
-        self.reference_axis_signs = torch.cat([
-            self.symmetry.reference_signs(self.symmetry.world_axis(rotations))
-            for rotations in self.reference[1].split(self.motions.lengths.cpu().tolist())
-        ])
+        self.reference_axis_signs = torch.cat(
+            [
+                self.symmetry.reference_signs(self.symmetry.world_axis(rotations))
+                for rotations in self.reference[1].split(self.motions.lengths.cpu().tolist())
+            ]
+        )
         with torch.no_grad():
             self.wrist_p, self.wrist_r = self.kin(self.qpos[:, : self.num_joints], wrist_only=True)
             if self.cfg.wrist_velocity_tracking:
@@ -188,20 +224,12 @@ class SingleObjectTask:
             self.prepare_finger_geometry(model)
         self.contact = None
         if self.cfg.contact_tracking:
-            from contactforge.tasks.contact.body_regions import ContactGaps
-
             assert self.cfg.profile == "finger_geometry"
             if self.cfg.wm_vertex_contact:
                 self.contact = self.vertex_contact_query()
-            elif self.cfg.contact_surface == "semantic20":
+            else:
                 self.contact = self.state_contact_query()
                 self.contact_labels = self.state_contact_labels
-            else:
-                assert self.cfg.contact_surface == "body15"
-                self.contact = ContactGaps(model, device, hand=self.hand)
-                self.contact_labels = self.motions.labels(
-                    self.contact.label_filename + '.npz', self.contact.names, 'contact', device, torch.bool
-                )
         lo, hi = torch.tensor(
             model.jnt_range[: self.num_joints].copy(), device=device, dtype=torch.float32
         ).T
@@ -245,13 +273,13 @@ class SingleObjectTask:
 
         if self.cfg.wm_vertex_contact and self.cfg.contact_tracking:
             from contactforge.tasks.contact.vertices import load_mhr_contacts
+
             self.vertex_reference_contact = load_mhr_contacts(
-                self.motions, self.vertex_contact_query().point_ids, self.device,
-                self.cfg.mhr_contact_labels_file)
-            with torch.no_grad():
-                self.vertex_reference_distances = torch.cat([
-                    self.vertex_contact_query().distances(tuple(v[start:start+64] for v in self.reference), self.kin)
-                    for start in range(0, self.length, 64)])
+                self.motions,
+                self.vertex_contact_query().point_ids,
+                self.device,
+                self.cfg.mhr_contact_labels_file,
+            )
         elif not self.cfg.wm_vertex_contact and self.cfg.signed_contact:
             with torch.no_grad():
                 frames = torch.arange(self.length, device=self.device)
@@ -262,38 +290,59 @@ class SingleObjectTask:
         if self._vertex_contact is None:
             from contactforge.tasks.contact.vertices import VertexContact
             from contactforge.tasks.contact.point_surface import PointObjectSurface
+
             field = PointObjectSurface(self._contact_model, self.device)
             self._vertex_contact = VertexContact(
-                self._contact_model, field, self.device,
-                self.cfg.contact_point_map, self.cfg.contact_point_count)
+                self._contact_model,
+                field,
+                self.device,
+                self.cfg.contact_point_map,
+                self.cfg.contact_point_count,
+            )
         return self._vertex_contact
 
     def region_contact_query(self):
         if self._region_contact is None:
             from contactforge.tasks.contact.object_field import ObjectContact
-            self._region_contact = ObjectContact(self._contact_model, self.data_dir, self.device,
-                self.cfg.contact_sdf_resolution, self.cfg.contact_region_samples)
+
+            self._region_contact = ObjectContact(
+                self._contact_model,
+                self.data_dir,
+                self.device,
+                self.cfg.contact_sdf_resolution,
+                self.cfg.contact_region_samples,
+            )
         return self._region_contact
 
     def state_contact_query(self):
         if self._state_contact is None and self.cfg.signed_contact:
             from contactforge.tasks.contact.signed import SignedContact
-            self._state_contact = SignedContact(self._contact_model, self.data_dir, self.device,
-                                                self.cfg.contact_sdf_resolution)
+
+            self._state_contact = SignedContact(
+                self._contact_model, self.data_dir, self.device, self.cfg.contact_sdf_resolution
+            )
         if self._state_contact is None:
             from contactforge.tasks.contact.semantic import SemanticContact
+
             self._state_contact = SemanticContact(
-                self._contact_model, self.data_dir, self.device,
+                self._contact_model,
+                self.data_dir,
+                self.device,
                 batch_size=self.cfg.collision_batch_size,
             )
         return self._state_contact
 
     def contact_targets(self, state, frames):
         from contactforge.tasks.contact.semantic import swing_vectors
+
         if self.symmetry.discrete_only:
             aligned = self.symmetry.align_rotation(state[1], self.ref_state(frames)[1])
             delta = geometry_matmul(state[1], aligned.transpose(-1, -2))
-            offsets = (geometry_matmul(delta[..., None, :, :], self.contact_reference_offsets[frames][..., None])).squeeze(-1)
+            offsets = (
+                geometry_matmul(
+                    delta[..., None, :, :], self.contact_reference_offsets[frames][..., None]
+                )
+            ).squeeze(-1)
             return state[0][..., None, :] + offsets
         reference_axis, _ = self.axis_state(self.ref_state(frames))
         actual_axis, _ = self.axis_state(state)
@@ -311,19 +360,25 @@ class SingleObjectTask:
             return self.vertex_contact_query().distances(state, self.kin, poses)
         if self.cfg.contact_all_regions:
             gaps = self.region_contact_query().distances(state, self.kin)
-            return gaps.clamp(-self.cfg.contact_cutoff_m, self.cfg.contact_cutoff_m) / self.cfg.contact_cutoff_m
+            return (
+                gaps.clamp(-self.cfg.contact_cutoff_m, self.cfg.contact_cutoff_m)
+                / self.cfg.contact_cutoff_m
+            )
         active = self.state_contact_labels[frames]
         gaps = self.state_contact_query().gaps(
             state, self.kin, active, self.contact_targets(state, frames), self.cfg.contact_cutoff_m
         )
-        return active * (gaps / self.cfg.contact_cutoff_m if self.cfg.signed_contact
-                         else contact_strength(gaps, self.cfg.contact_cutoff_m))
+        return active * (
+            gaps / self.cfg.contact_cutoff_m
+            if self.cfg.signed_contact
+            else contact_strength(gaps, self.cfg.contact_cutoff_m)
+        )
 
     def object_features(self, frames):
         return self.object_condition.expand(*frames.shape, -1)
 
     def reward_upper_bound(self, frames):
-        upper = torch.full_like(frames, 8., dtype=torch.float32)
+        upper = torch.full_like(frames, 8.0, dtype=torch.float32)
         return upper
 
     def friction_features(self, frames):
@@ -333,26 +388,52 @@ class SingleObjectTask:
         return self.friction_features(frames)
 
     def checkpoint_contract(self):
-        contract = {"task": "spherical_object" if self.symmetry.spherical else "pen_axial_symmetry", **self.symmetry.contract,
-                    "state_version": STATE_VERSION, "contact_regions": [] if self.cfg.wm_vertex_contact else list(NAMES),
-                    **({'wm_vertex_contact': self.vertex_contact_query().signature,
-                        'wm_contact_dim': self.wm_contact_dim} if self.cfg.wm_vertex_contact else {}),
-                    **({"signed_contact": True} if self.cfg.signed_contact else {}),
-                    **({"contact_observation": ("mhr_mapped_points_collision_surface_metres_v1" if self.cfg.wm_vertex_contact else "all_regions_object_sdf_v1"),
-                        **({"contact_region_samples": self.cfg.contact_region_samples,
-                            "contact_sdf_resolution": self.cfg.contact_sdf_resolution}
-                           if not self.cfg.wm_vertex_contact else {})}
-                       if self.cfg.contact_all_regions else {}),
-                    "policy_contact": self.cfg.policy_contact,
-                    "relative_reference": self.cfg.relative_reference,
-                    "relative_pose": self.relative_pose,
-                    "policy_spherical_invariant": self.cfg.policy_spherical_invariant}
+        contract = {
+            "task": "spherical_object" if self.symmetry.spherical else "pen_axial_symmetry",
+            **self.symmetry.contract,
+            "state_version": STATE_VERSION,
+            "contact_regions": [] if self.cfg.wm_vertex_contact else list(NAMES),
+            **(
+                {
+                    'wm_vertex_contact': self.vertex_contact_query().signature,
+                    'wm_contact_dim': self.wm_contact_dim,
+                }
+                if self.cfg.wm_vertex_contact
+                else {}
+            ),
+            **({"signed_contact": True} if self.cfg.signed_contact else {}),
+            **(
+                {
+                    "contact_observation": (
+                        "mhr_mapped_points_collision_surface_metres_v1"
+                        if self.cfg.wm_vertex_contact
+                        else "all_regions_object_sdf_v1"
+                    ),
+                    **(
+                        {
+                            "contact_region_samples": self.cfg.contact_region_samples,
+                            "contact_sdf_resolution": self.cfg.contact_sdf_resolution,
+                        }
+                        if not self.cfg.wm_vertex_contact
+                        else {}
+                    ),
+                }
+                if self.cfg.contact_all_regions
+                else {}
+            ),
+            "policy_contact": self.cfg.policy_contact,
+            "relative_reference": self.cfg.relative_reference,
+            "relative_pose": self.relative_pose,
+            "policy_spherical_invariant": self.cfg.policy_spherical_invariant,
+        }
         if self.cfg.collision_mesh_profile:
             from contactforge.tasks.robot.collision_hulls import profile_signature
+
             contract['collision_mesh_profile'] = profile_signature(self.cfg.collision_mesh_profile)
         if self.cfg.relative_reference:
-            contract['relative_action_origin'] = ('initial_wrist_pose_v1' if self.relative_pose
-                                                  else 'initial_wrist_translation_v1')
+            contract['relative_action_origin'] = (
+                'initial_wrist_pose_v1' if self.relative_pose else 'initial_wrist_translation_v1'
+            )
         if self.symmetry.discrete_only:
             contract['task'] = 'object_discrete_symmetry'
         if self.position_curriculum.condition_dim:
@@ -362,13 +443,22 @@ class SingleObjectTask:
     def validate_checkpoint(self, checkpoint):
         action_reference = checkpoint_action_reference(checkpoint)
         if action_reference is not None:
-            np.testing.assert_allclose(action_reference, self.control.default_q.cpu().numpy(),
-                                       atol=1e-6, rtol=0, err_msg='Checkpoint action reference differs')
+            np.testing.assert_allclose(
+                action_reference,
+                self.control.default_q.cpu().numpy(),
+                atol=1e-6,
+                rtol=0,
+                err_msg='Checkpoint action reference differs',
+            )
         saved = checkpoint.get("task_contract")
         if saved is not None:
-            saved = {"policy_contact": True, "relative_reference": False,
-                     "relative_pose": False,
-                     "policy_spherical_invariant": False, **saved}
+            saved = {
+                "policy_contact": True,
+                "relative_reference": False,
+                "relative_pose": False,
+                "policy_spherical_invariant": False,
+                **saved,
+            }
         if saved is not None:
             saved = without_legacy_critic_conditioning(saved)
         if saved != self.checkpoint_contract():
@@ -393,16 +483,25 @@ class SingleObjectTask:
         return (target - self.control.default_q) / self.control.action_scale
 
     def transition_reward(self, state, previous_state, frames=None):
-        terms = self.motion_limits.terms(state, previous_state) if self.motion_limits is not None else {}
+        terms = (
+            self.motion_limits.terms(state, previous_state)
+            if self.motion_limits is not None
+            else {}
+        )
         return sum(terms.values(), torch.zeros_like(state[0][..., 0])) * self.control_dt
-
 
     def to(self, device):
         if torch.device(device) == self.device:
             return self
-        task = SingleObjectTask(self.motions.directory, device, copy.copy(self.cfg), self.goal_stride, self.hand,
-                       self.control.default_q.cpu().tolist(),
-                       self.evaluation_state.settings if self.evaluation_state is not None else None)
+        task = SingleObjectTask(
+            self.motions.directory,
+            device,
+            copy.copy(self.cfg),
+            self.goal_stride,
+            self.hand,
+            self.control.default_q.cpu().tolist(),
+            self.evaluation_state.settings if self.evaluation_state is not None else None,
+        )
         if self.evaluation_state is not None:
             task.evaluation_state.load_state_dict(self.evaluation_state.state_dict())
         task.set_training_iteration(self.position_curriculum.iteration)
@@ -440,8 +539,10 @@ class SingleObjectTask:
             return
         if model is None:
             model = load_scene(
-                self.data_dir / "scene.xml", self.cfg.ignore_wrist_table_penetration, self.hand,
-                self.cfg.collision_mesh_profile
+                self.data_dir / "scene.xml",
+                self.cfg.ignore_wrist_table_penetration,
+                self.hand,
+                self.cfg.collision_mesh_profile,
             )
         bodies, offsets = self.hand.geometry_points(model)
         self.finger_body_ids = torch.tensor(bodies, device=self.device)
@@ -453,7 +554,9 @@ class SingleObjectTask:
     def finger_points(self, q, poses=None):
         positions, rotations = self.kin(q) if poses is None else poses
         return positions[..., self.finger_body_ids, :] + (
-            geometry_matmul(rotations[..., self.finger_body_ids, :, :], self.finger_offsets[..., None])
+            geometry_matmul(
+                rotations[..., self.finger_body_ids, :, :], self.finger_offsets[..., None]
+            )
         ).squeeze(-1)
 
     def finger_geometry_errors(self, state, frames, poses=None):
@@ -466,8 +569,11 @@ class SingleObjectTask:
 
     def axis_state(self, state):
         axis = self.symmetry.world_axis(state[1])
-        return axis, (torch.zeros_like(axis) if self.symmetry.spherical
-                      else torch.linalg.cross(state[3], axis))
+        return axis, (
+            torch.zeros_like(axis)
+            if self.symmetry.spherical
+            else torch.linalg.cross(state[3], axis)
+        )
 
     def reference_origin(self, frames):
         return self.reference_origins[self.motions.motion_ids(frames)]
@@ -477,21 +583,36 @@ class SingleObjectTask:
 
     def physical_context(self, frames):
         inverse = self.reference_rotation(frames).transpose(-1, -2)
-        height = ((self.reference_origin(frames) - self.floor_position) * self.floor_normal).sum(-1, keepdim=True)
-        return torch.cat((height, rotate(inverse, self.floor_normal), rotate(inverse, self.gravity)), -1)
+        height = ((self.reference_origin(frames) - self.floor_position) * self.floor_normal).sum(
+            -1, keepdim=True
+        )
+        return torch.cat(
+            (height, rotate(inverse, self.floor_normal), rotate(inverse, self.gravity)), -1
+        )
 
     def policy_features(self, state, frames):
         height = ()
         if self.relative_pose:
-            state = pose_state(state, self.reference_origin(frames), self.reference_rotation(frames))
+            state = pose_state(
+                state, self.reference_origin(frames), self.reference_rotation(frames)
+            )
             height = (self.physical_context(frames),)
         elif self.cfg.relative_reference:
             origin = self.reference_origin(frames)
             state = relative_state(state, origin)
 
             height = (origin[..., 2:3],)
-        return torch.cat((features(state, self.cfg.policy_contact,
-                                   self.symmetry.spherical and self.cfg.policy_spherical_invariant), *height), -1)
+        return torch.cat(
+            (
+                features(
+                    state,
+                    self.cfg.policy_contact,
+                    self.symmetry.spherical and self.cfg.policy_spherical_invariant,
+                ),
+                *height,
+            ),
+            -1,
+        )
 
     def policy_action_to_world(self, action, frames):
         if not self.cfg.relative_reference:
@@ -500,11 +621,20 @@ class SingleObjectTask:
         if self.relative_pose:
             rotation = self.reference_rotation(frames)
             target_p = origin + rotate(rotation, action[..., :3] * self.control.action_scale[:3])
-            target_r = geometry_matmul(rotation, so3_exp(action[..., 3:6] * self.control.action_scale[3:6]))
-            angles = root_angles(target_r, self.wrist_initial_angles[self.motions.motion_ids(frames)])
+            target_r = geometry_matmul(
+                rotation, so3_exp(action[..., 3:6] * self.control.action_scale[3:6])
+            )
+            angles = root_angles(
+                target_r, self.wrist_initial_angles[self.motions.motion_ids(frames)]
+            )
             target = torch.cat((target_p, angles), -1)
-            return torch.cat(((target - self.control.default_q[:6]) / self.control.action_scale[:6],
-                              action[..., 6:]), -1)
+            return torch.cat(
+                (
+                    (target - self.control.default_q[:6]) / self.control.action_scale[:6],
+                    action[..., 6:],
+                ),
+                -1,
+            )
         shift = (origin - self.control.default_q[:3]) / self.control.action_scale[:3]
         return torch.cat((action[..., :3] + shift, action[..., 3:]), -1)
 
@@ -515,22 +645,33 @@ class SingleObjectTask:
         if self.relative_pose:
             target = self.control.default_q[:6] + self.control.action_scale[:6] * action[..., :6]
             inverse = self.reference_rotation(frames).transpose(-1, -2)
-            local = torch.cat((rotate(inverse, target[..., :3] - origin),
-                               so3_log(geometry_matmul(inverse, root_rotation(target[..., 3:6])))), -1)
+            local = torch.cat(
+                (
+                    rotate(inverse, target[..., :3] - origin),
+                    so3_log(geometry_matmul(inverse, root_rotation(target[..., 3:6]))),
+                ),
+                -1,
+            )
             return torch.cat((local / self.control.action_scale[:6], action[..., 6:]), -1)
         shift = (origin - self.control.default_q[:3]) / self.control.action_scale[:3]
         return torch.cat((action[..., :3] - shift, action[..., 3:]), -1)
 
     def obs(self, state, previous_action, context, frames):
-        return torch.cat((self.policy_features(state, frames),
-                          self.world_action_to_policy(previous_action, frames)), -1)
+        return torch.cat(
+            (
+                self.policy_features(state, frames),
+                self.world_action_to_policy(previous_action, frames),
+            ),
+            -1,
+        )
 
     def add_noise(self, obs):
         return obs + (2 * torch.rand_like(obs) - 1) * self.obs_noise
 
     def goal(self, frames, num_frames):
         indices = self.motions.advance(
-            frames[..., None], self.goal_stride * torch.arange(1, num_frames + 1, device=self.device)
+            frames[..., None],
+            self.goal_stride * torch.arange(1, num_frames + 1, device=self.device),
         )
         reference = self.ref_state(indices)
         p, _, v, _, q, qd, contact = reference
@@ -566,7 +707,9 @@ class SingleObjectTask:
         return rewards.action_rate_cost(self, action, previous_action, dt)
 
     def reward(self, state, frames, action, previous_action, poses=None, return_components=False):
-        return rewards.reward(self, state, frames, action, previous_action, poses, return_components)
+        return rewards.reward(
+            self, state, frames, action, previous_action, poses, return_components
+        )
 
     def constraint_terms(self, state, poses=None):
         return rewards.constraint_terms(self, state, poses)
@@ -577,7 +720,6 @@ class SingleObjectTask:
     def contact_quality(self, state, frames, poses=None):
         return rewards.contact_quality(self, state, frames, poses)
 
-
     def termination_errors(self, state, frames):
         return termination.termination_errors(self, state, frames)
 
@@ -585,8 +727,10 @@ class SingleObjectTask:
         return termination.termination(self, state, frames)
 
     def soft_termination(self, state, frames):
-        return torch.maximum(termination.soft_termination(self, state, frames),
-                             (frames >= self.motions.frame_end[frames]).to(state[0].dtype))
+        return torch.maximum(
+            termination.soft_termination(self, state, frames),
+            (frames >= self.motions.frame_end[frames]).to(state[0].dtype),
+        )
 
     def critic_features(self, state, frames, normalized_context):
         policy = self.policy_features(state, frames)
@@ -605,7 +749,10 @@ class SingleObjectTask:
             if not self.symmetry.spherical:
                 axis, reference_axis = rotate(inverse, axis), rotate(inverse, reference_axis)
             if self.symmetry.discrete_only:
-                orientation = (mat_to_6d(geometry_matmul(inverse, aligned)) - mat_to_6d(geometry_matmul(inverse, state[1])),)
+                orientation = (
+                    mat_to_6d(geometry_matmul(inverse, aligned))
+                    - mat_to_6d(geometry_matmul(inverse, state[1])),
+                )
             origin = self.reference_origin(frames)
             state, ref = pose_state(state, origin, rotation), pose_state(ref, origin, rotation)
         return torch.cat(
