@@ -12,6 +12,7 @@ from contactforge.data.motion_library import discover_motions, same_surfaces
 from contactforge.learners import wm_learner
 from contactforge.learners.shared_replay import sample_balanced_windows
 from contactforge.learners.sequence_learner import _empty_stats
+from contactforge.tasks.rewards import REWARD_FIELDS
 from contactforge.runners.wm_checkpoint import (
     atomic_save, restore_world_model, world_model_checkpoint, world_model_contract,
 )
@@ -371,16 +372,28 @@ class SharedWMRunner:
                     learner.wall_time = time.time() - started
                     evaluator = learner.training_evaluator
                     stop_reasons.append(evaluator(learner) if evaluator is not None and manager is None else None)
+                    components = learner.stats["reward_components"]
+                    rewards = dict(zip(REWARD_FIELDS, torch.stack(components).mean(0).unbind())) if components else {}
                     metrics[name] = scalars_to_host(dict(
                         iteration=learner.iteration, wm_loss=wm_loss, wm_err8=wm_error,
                         sim_rew=scalar_mean(learner.stats['r']) if learner.stats['r'] else None,
-                        **policy_metrics,
+                        **policy_metrics, **{key: rewards.get(key) for key in REWARD_FIELDS},
                     ))
                     if getattr(learner, 'saving', {}).get('task_metrics', True):
                         with (learner.log_dir / 'task_metrics.jsonl').open('a') as stream:
                             stream.write(json.dumps(dict(metrics[name], phase=phase)) + '\n')
                     if getattr(learner, 'saving', {}).get('train_csv', True):
                         path = learner.log_dir / 'train_log.csv'
+                        if path.is_file() and not getattr(learner, '_csv_columns_checked', False):
+                            with path.open(newline='') as stream:
+                                reader = csv.DictReader(stream)
+                                fields, rows = reader.fieldnames, list(reader)
+                            if fields != list(metrics[name]):
+                                with path.open('w', newline='') as stream:
+                                    writer = csv.DictWriter(stream, fieldnames=list(metrics[name]))
+                                    writer.writeheader()
+                                    writer.writerows(rows)
+                        learner._csv_columns_checked = True
                         with path.open('a', newline='') as stream:
                             writer = csv.DictWriter(stream, fieldnames=list(metrics[name]))
                             if stream.tell() == 0:
@@ -406,9 +419,12 @@ class SharedWMRunner:
                     iter_sim_steps=collect_steps * sum(r.env.num_envs for r in self.sequences.values()),
                     collect_time=learn_started - tick, learn_time=time.time() - learn_started,
                     iteration_time=time.time() - tick,
-                    extra_scalars={f'Sequences/{name}/{key}': value
-                                   for name, row in metrics.items() for key, value in row.items()
-                                   if value is not None},
+                    extra_scalars={**{f'Sequences/{name}/{key}': value
+                                      for name, row in metrics.items() for key, value in row.items()
+                                      if value is not None},
+                                   **{f'Reward/{key}': sum(row[key] for row in metrics.values()) / len(metrics)
+                                      for key in REWARD_FIELDS
+                                      if all(row[key] is not None for row in metrics.values())}},
                 )
                 if (early_stopped or self.iteration % self.cfg.ckpt_every == 0
                         or self.iteration in (self.cfg.wm_only_iters, self.cfg.iterations)):

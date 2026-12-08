@@ -2,6 +2,9 @@ import torch
 from contactforge.utils.geometry import rot_angle_sq
 
 
+REWARD_FIELDS = ("reward_total", "reward_hand", "reward_object", "reward_penalty")
+
+
 def errors(task, state, frames):
     p, _, v, _, q, qd, _ = state
     pr, _, vr, _, qr, qdr, _ = task.ref_state(frames)
@@ -78,16 +81,22 @@ def action_rate_cost(task, action, previous_action, dt=None):
     return delta.square().sum(-1)
 
 
-def reward(task, state, frames, action, previous_action, poses=None):
+def reward(task, state, frames, action, previous_action, poses=None, return_components=False):
     if poses is None and task.cfg.profile == "finger_geometry":
         poses = task.kin(state[4])
-    tracking = sum(state_tracking_terms(task, state, frames, poses).values())
+    terms = task.state_tracking_terms(state, frames, poses)
+    tracking = sum(terms.values())
     rate = action_rate_cost(task, action, previous_action)
     limits = (torch.relu(state[4] - task.soft_hi) + torch.relu(task.soft_lo - state[4])).sum(-1)
     reward = tracking + task.cfg.w_action_rate * rate + task.cfg.w_joint_limit * limits
     if task.cfg.physical_constraints:
-        reward = reward + sum(constraint_terms(task, state, poses).values())
-    return reward * task.control_dt
+        reward = reward + sum(task.constraint_terms(state, poses).values())
+    reward = reward * task.control_dt
+    if return_components:
+        hand = sum(value for name, value in terms.items() if not name.startswith("pen_"))
+        obj = sum(value for name, value in terms.items() if name.startswith("pen_"))
+        return reward, torch.stack((hand, obj), -1) * task.control_dt
+    return reward
 
 
 def constraint_terms(task, state, poses=None):

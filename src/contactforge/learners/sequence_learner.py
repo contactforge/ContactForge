@@ -34,7 +34,7 @@ from contactforge.runners.config import LearningConfig
 
 
 def _empty_stats() -> dict[str, list[torch.Tensor]]:
-    return {"r": [], "ep_len": [], "ep_ret": [], "term": [], "done": []}
+    return {"r": [], "ep_len": [], "ep_ret": [], "term": [], "done": [], "reward_components": []}
 
 
 class SequenceLearner:
@@ -57,6 +57,7 @@ class SequenceLearner:
             raise ValueError("hist_stride must be positive")
 
         self.env = env
+        env.record_reward_components = True
         self.cfg = cfg
         self.backend = backend
         if cfg.compile:
@@ -304,6 +305,7 @@ class SequenceLearner:
         self.wm.out_norm.update(self.wm.targets(initial, next_state))
         self.sim_steps += self.env.num_envs
         self.stats["r"].append(transition["r"].mean() / self.mdp.max_step_reward)
+        self.stats["reward_components"].append(step_state.info["reward_components"].to(self.device))
         if "ep_len" in transition:
             self.stats["ep_len"].append(transition["ep_len"].mean())
             self.stats["ep_ret"].append(transition["ep_ret_norm"].mean())

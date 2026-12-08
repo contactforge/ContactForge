@@ -428,17 +428,21 @@ class MotionTrackingEnv:
         self.control_step += 1
         self.frames = self.mdp.advance_frames(self.frames)
         evaluation = getattr(self, '_evaluation_fn', None)
+        components = None
         if evaluation is None:
             physical, poses = self.physical_state(with_poses=True)
             previous_physical = unflatten_state(old["s"], getattr(self.mdp, "num_objects", 1), getattr(self.mdp, "state_contact_dim", 20))
-            reward = (self.mdp.reward(physical, self.frames, action, self.previous_action, poses=poses)
-                      if poses is not None else self.mdp.reward(physical, self.frames, action, self.previous_action))
+            if getattr(self, "record_reward_components", False):
+                reward, components = self.mdp.reward(physical, self.frames, action, self.previous_action,
+                                                     poses=poses, return_components=True)
+            else:
+                reward = self.mdp.reward(physical, self.frames, action, self.previous_action, poses=poses)
             reward = reward + self.mdp.transition_reward(physical, previous_physical, self.frames)
             hard = self.mdp.termination(physical, self.frames)
         else:
             if self.warp_pool is not None:
                 self.warp_pool.activate(self)
-            physical, reward, hard, poses = evaluation(self.qpos.clone(), self.qvel.clone(),
+            physical, reward, hard, poses, components = evaluation(self.qpos.clone(), self.qvel.clone(),
                 self.frames, action, self.previous_action, old['s'])
             previous_physical = unflatten_state(old["s"], getattr(self.mdp, "num_objects", 1), getattr(self.mdp, "state_contact_dim", 20))
         next_flat = flatten_state(physical)
@@ -481,6 +485,10 @@ class MotionTrackingEnv:
             self.state = self.current_state(physical)
         self.state.reward, self.state.terminated, self.state.truncated = reward, hard, timeout
         self.state.info[CONTACTFORGE_TRANSITION_KEY] = transition
+        if components is not None:
+            hand, obj = components.unbind(-1)
+            self.state.info["reward_components"] = torch.stack(
+                (reward, hand, obj, reward - hand - obj), -1).mean(0)
         return self.state
 
     def _episode_statistics(self, done_ids, hard):

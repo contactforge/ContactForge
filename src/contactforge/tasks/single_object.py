@@ -565,8 +565,8 @@ class SingleObjectTask:
     def action_rate_cost(self, action, previous_action, dt=None):
         return rewards.action_rate_cost(self, action, previous_action, dt)
 
-    def reward(self, state, frames, action, previous_action, poses=None):
-        return rewards.reward(self, state, frames, action, previous_action, poses)
+    def reward(self, state, frames, action, previous_action, poses=None, return_components=False):
+        return rewards.reward(self, state, frames, action, previous_action, poses, return_components)
 
     def constraint_terms(self, state, poses=None):
         return rewards.constraint_terms(self, state, poses)

@@ -150,16 +150,6 @@ class MultiObjectTask(SingleObjectTask):
 
         return {key: sum(row[key] for row in terms) / self.num_objects for key in terms[0]}
 
-    def reward(self, state, frames, action, previous_action):
-        poses = self.kin(state[4]) if self.cfg.profile == 'finger_geometry' else None
-        value = sum(self.state_tracking_terms(state, frames, poses).values())
-        value += self.cfg.w_action_rate * self.action_rate_cost(action, previous_action)
-        value += self.cfg.w_joint_limit * (torch.relu(state[4] - self.soft_hi)
-                                          + torch.relu(self.soft_lo - state[4])).sum(-1)
-        if self.cfg.physical_constraints:
-            value += sum(self.constraint_terms(state, poses).values())
-        return value * self.control_dt
-
     def transition_reward(self, state, previous_state, frames=None):
         return self.objects[0].transition_reward(object_state(state, 0), object_state(previous_state, 0), frames)
 
