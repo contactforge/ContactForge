@@ -1,6 +1,18 @@
 <h1 align="center">ContactForge: Amortizing Dexterous Skill Learning<br>via a Shared Contact-Centric World Model</h1>
 
 <p align="center">
+  Lifang Liang<sup>*</sup> &nbsp;
+  <a href="https://lycui.com/">Leiyao Cui</a><sup>*</sup> &nbsp;
+  <a href="https://leleucla.github.io/">Lecheng Ruan</a><sup>†</sup> &nbsp;
+  <a href="https://zihangzhao.com/">Zihang Zhao</a><sup>†</sup>
+</p>
+
+<p align="center">
+  HEC Future Lab<br>
+  <sup>*</sup> Equal contributors &nbsp; <sup>†</sup> Corresponding authors
+</p>
+
+<p align="center">
   <strong>arXiv (coming soon)</strong> &nbsp;|&nbsp;
   <strong>PDF (coming soon)</strong> &nbsp;|&nbsp;
   <a href="https://contactforge.github.io/">Project Page</a>
@@ -120,3 +132,14 @@ Preprocessing options are configured in [preprocessing/configs/default.json](pre
 ## License
 
 DexHOI data, model assets, and third-party implementations are subject to their respective licenses.
+
+## Citation
+
+```bibtex
+@misc{liang_contactforge,
+  title  = {ContactForge: Amortizing Dexterous Skill Learning via a Shared Contact-Centric World Model},
+  author = {Liang, Lifang and Cui, Leiyao and Ruan, Lecheng and Zhao, Zihang},
+  note   = {Manuscript},
+  url    = {https://contactforge.github.io/}
+}
+```
