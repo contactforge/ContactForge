@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <strong>arXiv (coming soon)</strong> &nbsp;|&nbsp;
-  <strong>PDF (coming soon)</strong> &nbsp;|&nbsp;
+  <a href="https://arxiv.org/abs/2612.11705">arXiv</a> &nbsp;|&nbsp;
+  <a href="https://arxiv.org/pdf/2612.11705">PDF</a> &nbsp;|&nbsp;
   <a href="https://contactforge.github.io/">Project Page</a>
 </p>
 
